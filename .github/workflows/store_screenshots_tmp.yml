@@ -1,0 +1,33 @@
+name: Store screenshots (temporary, work branch only)
+on:
+  push:
+    branches: [claude/project-thread-11yaa0]
+    paths: ['tool/store_screenshots/**', '.github/workflows/store_screenshots_tmp.yml']
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.47.7'
+          cache: true
+      - run: flutter pub get
+      - name: Render
+        run: |
+          FR=$(dirname $(dirname $(which flutter)))
+          echo "FR=$FR" >> $GITHUB_ENV
+          for t in store_screenshots_test.dart pe_screenshot_test.dart; do
+            flutter test tool/store_screenshots/$t --dart-define=FLUTTER_ROOT=$FR --dart-define=FONT_DIR=/nonexistent --dart-define=LANGS=fr,it,de,tr,pl
+          done
+      - name: Compose
+        run: |
+          pip install pillow
+          FLUTTER_ROOT=$FR python3 tool/store_screenshots/compose.py fr it de tr pl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-screenshots
+          path: store_assets/localized/
+          retention-days: 3
