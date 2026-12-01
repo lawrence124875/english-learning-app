@@ -116,11 +116,15 @@ void main() {
   late PracticalEnglishState pe;
   final players = <SentencePlayer>[];
   var voice = PeVoiceStatus.available;
+  // tearDown 刪暫存資料夾時，延遲寫入可能還在跑；那時的檔案錯誤不算測試失敗。
+  var tearingDown = false;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     voice = PeVoiceStatus.available;
+    tearingDown = false;
     dir = await Directory.systemTemp.createTemp('pe_player');
+    final myDir = dir;
     tts = _GateTts();
     app = AppState(
       wordRepository: _NoWords(),
@@ -142,7 +146,10 @@ void main() {
       sentences: SentenceRepository(
           loadBuiltInAsset: () async => _coreJson, baseDir: () async => dir),
       baseDir: () async => dir,
-      onError: (e, st) => fail('$e\n$st'),
+      onError: (e, st) {
+        // 上一個測試留下的寫入（資料夾已刪）也不算。
+        if (!tearingDown && identical(myDir, dir)) fail('$e\n$st');
+      },
       translationKey: () => 'zh-TW',
       checkVoice: (_) async => voice,
     );
@@ -150,6 +157,7 @@ void main() {
   });
 
   tearDown(() async {
+    tearingDown = true;
     for (final p in players) {
       p.dispose();
     }
