@@ -117,7 +117,7 @@ final _key = GlobalKey();
 /// 輸出資料夾 → 翻譯語言（en 介面不顯示內建翻譯）。
 const _tr = {
   'zh': 'zh-TW', 'zh_Hans': 'zh-CN', 'ja': 'ja', 'ko': 'ko', 'vi': 'vi',
-  'id': 'id', 'es': 'es', 'pt': 'pt-BR', 'th': 'th', 'ar': 'ar', 'en': 'en',
+  'id': 'id', 'es': 'es', 'pt': 'pt-BR', 'th': 'th', 'ar': 'ar', 'en': 'en', 'fr': 'fr', 'it': 'it', 'de': 'de', 'tr': 'tr', 'pl': 'pl',
 };
 const _sentenceId = String.fromEnvironment('SENTENCE', defaultValue: 'pe_core_000946');
 
