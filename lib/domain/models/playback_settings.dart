@@ -20,6 +20,12 @@ enum AppearanceMode { system, light, dark }
 
 /// 對應原網頁版的播放設定（語速、間隔、重複次數等）。
 /// 這組設定是「全域」的，四份教材共用同一組朗讀偏好。
+/// TTS 實際速率 0.4 = 正常語速，顯示為 1.0x；其他按比例換算（只改顯示，不改儲存值）。
+const double kNormalSpeechRate = 0.4;
+
+String formatSpeechRate(double rate) =>
+    (rate / kNormalSpeechRate).toStringAsFixed(1);
+
 class PlaybackSettings {
   final ScopeMode scopeMode;
   final ReadMode readMode;

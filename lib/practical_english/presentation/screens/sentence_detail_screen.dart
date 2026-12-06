@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../domain/models/playback_settings.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../presentation/app_theme.dart';
 import '../../../presentation/widgets/free_limit_sheet.dart';
@@ -530,7 +531,7 @@ class _RateSliderState extends State<_RateSlider> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.speechRateLabel(_rate.toStringAsFixed(1))),
+        Text(l10n.speechRateLabel(formatSpeechRate(_rate))),
         Slider(
           key: const Key('pe_setting_rate'),
           value: _rate,
