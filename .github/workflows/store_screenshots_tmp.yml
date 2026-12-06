@@ -16,6 +16,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - name: Render
+        if: false
         run: |
           FR=$(dirname $(dirname $(which flutter)))
           echo "FR=$FR" >> $GITHUB_ENV
@@ -23,18 +24,19 @@ jobs:
             flutter test tool/store_screenshots/$t --dart-define=FLUTTER_ROOT=$FR --dart-define=FONT_DIR=/nonexistent --dart-define=LANGS=fr,it,de,tr,pl
           done
       - name: Compose
+        if: false
         run: |
           pip install pillow
           FLUTTER_ROOT=$FR python3 tool/store_screenshots/compose.py fr it de tr pl
       - name: Feature graphic
         run: |
-          sudo apt-get install -y -q fonts-noto-cjk fonts-noto-cjk-extra >/dev/null
+          sudo apt-get install -y -q fonts-noto-cjk fonts-noto-cjk-extra fonts-noto-core >/dev/null
           python3 tool/store_screenshots/fg.py fr it de tr pl
       - name: Push to builds repo work branch
         env:
           GH_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
         run: |
           git clone -q --depth 1 -b claude/project-thread-11yaa0 https://x-access-token:${GH_TOKEN}@github.com/lawrence124875/english-app-builds.git b
-          for l in fr it de tr pl; do mkdir -p b/store_assets/localized/$l; cp store_assets/localized/$l/*.png b/store_assets/localized/$l/; done
+          for l in fr it de tr pl; do mkdir -p b/store_assets/localized/$l; cp store_assets/localized/$l/feature_graphic.png b/store_assets/localized/$l/; done
           cd b && git config user.name ci && git config user.email ci@users.noreply.github.com
-          git add store_assets/localized && git commit -qm "v31 screenshots + feature graphics fr/it/de/tr/pl [skip ci]" && git push -q origin HEAD
+          git add store_assets/localized && git commit -qm "v31 feature graphics: Latin font fix [skip ci]" && git push -q origin HEAD

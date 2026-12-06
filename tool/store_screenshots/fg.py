@@ -97,6 +97,8 @@ def _font(lang, weight, size):
     if lang in SCRIPT:
         return ImageFont.truetype(os.path.join(CACHE, f"Merged{SCRIPT[lang]}-{name}.ttf"), size,
                                   layout_engine=ImageFont.Layout.RAQM)
+    if lang in ("fr", "it", "de", "tr", "pl"):  # CJK 字型缺 ł ą ę ş ğ 等字母
+        return ImageFont.truetype(f"/usr/share/fonts/truetype/noto/NotoSans-{name}.ttf", size)
     return ImageFont.truetype(f"{FONT_DIR}NotoSansCJK-{name}.ttc", size, index=FACE[lang])
 
 def font(weight, size): return _font(LANG, weight, size)
