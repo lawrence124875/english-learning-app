@@ -17,7 +17,7 @@ import json, os, re, sys, urllib.request
 from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "store_assets", "localized")
 FONT_DIR = "/usr/share/fonts/opentype/noto/"
 
