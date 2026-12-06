@@ -98,7 +98,11 @@ def _font(lang, weight, size):
         return ImageFont.truetype(os.path.join(CACHE, f"Merged{SCRIPT[lang]}-{name}.ttf"), size,
                                   layout_engine=ImageFont.Layout.RAQM)
     if lang in ("fr", "it", "de", "tr", "pl"):  # CJK 字型缺 ł ą ę ş ğ 等字母
-        return ImageFont.truetype(f"/usr/share/fonts/truetype/noto/NotoSans-{name}.ttf", size)
+        import glob
+        for n in (name, "Bold", "Regular"):
+            hit = glob.glob(f"/usr/share/fonts/**/NotoSans-{n}.ttf", recursive=True)
+            if hit: return ImageFont.truetype(hit[0], size)
+        raise SystemExit("NotoSans not found")
     return ImageFont.truetype(f"{FONT_DIR}NotoSansCJK-{name}.ttc", size, index=FACE[lang])
 
 def font(weight, size): return _font(LANG, weight, size)
