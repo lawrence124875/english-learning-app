@@ -26,6 +26,10 @@ jobs:
         run: |
           pip install pillow
           FLUTTER_ROOT=$FR python3 tool/store_screenshots/compose.py fr it de tr pl
+      - name: Feature graphic
+        run: |
+          sudo apt-get install -y -q fonts-noto-cjk >/dev/null
+          python3 tool/store_screenshots/fg.py fr it de tr pl
       - uses: actions/upload-artifact@v4
         with:
           name: store-screenshots
