@@ -34,7 +34,7 @@ class SettingsPanel extends StatelessWidget {
               ? l.summaryReadBilingual
               : l.summaryReadEnglishOnly,
           settings.repeatCount,
-          settings.speechRate.toString(),
+          formatSpeechRate(settings.speechRate),
         )),
         initiallyExpanded: settings.settingsPanelExpanded,
         onExpansionChanged: (expanded) {
@@ -107,7 +107,7 @@ class SettingsPanel extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l.speechRateLabel(settings.speechRate.toStringAsFixed(1))),
+                Text(l.speechRateLabel(formatSpeechRate(settings.speechRate))),
                 Slider(
                   value: settings.speechRate,
                   min: 0.3,
