@@ -31,6 +31,7 @@ jobs:
       - name: Feature graphic
         run: |
           sudo apt-get install -y -q fonts-noto-cjk fonts-noto-cjk-extra fonts-noto-core >/dev/null
+          pip install -q pillow
           python3 tool/store_screenshots/fg.py fr it de tr pl
       - name: Push to builds repo work branch
         env:
