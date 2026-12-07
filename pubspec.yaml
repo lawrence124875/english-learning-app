@@ -1,7 +1,11 @@
 name: english_learning_app
 description: "智慧聽覺巡航 - 四合一英語核心學習神器"
 publish_to: 'none'
-version: 0.6.0+41
+<<<<<<< HEAD
+version: 0.6.0-personal+44
+=======
+version: 0.6.0-personal+44
+>>>>>>> a878be7 (Private full build on v40: package tw.bcc.englishapp.personal, 0.5.9-personal+40 (never merge) [skip ci])
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
