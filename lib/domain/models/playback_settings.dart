@@ -48,7 +48,7 @@ class PlaybackSettings {
     this.speakOnManualNavigate = true,
     this.showTranslation = true,
     this.intervalSeconds = 1.5,
-    this.speechRate = 0.5,
+    this.speechRate = kNormalSpeechRate, // 新使用者預設 1.0x（v33）
     this.voiceId,
     this.settingsPanelExpanded = false,
     this.wordSize = WordSize.small,
