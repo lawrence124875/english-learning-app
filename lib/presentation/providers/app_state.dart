@@ -9,6 +9,7 @@ import '../../domain/services/playlist_builder.dart';
 import '../../domain/services/free_tier.dart';
 import '../../data/repositories/word_repository.dart';
 import '../../data/repositories/progress_repository.dart';
+import '../../data/sources/review_service.dart';
 import '../../data/sources/tts_service.dart';
 import '../../data/sources/tts_audio_handler.dart';
 import '../../data/sources/subscription_service.dart';
@@ -613,6 +614,7 @@ class AppState extends ChangeNotifier {
       starred.add(idx);
       result = StarToggleResult.added;
       AnalyticsService.starWord(dataset.id);
+      unawaited(ReviewService.recordPositive());
     }
     _starredSets[dataset.id] = starred;
     await _progressRepository.saveStarred(dataset.id, starred);
@@ -774,6 +776,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     if (cycleCompleted) {
       AnalyticsService.roundComplete(dataset.id, cycleCount);
+      unawaited(ReviewService.recordPositive()); // 只記；停下播放時才請求評分
       var promptShown = false;
       if (!isPremium && !currentDatasetFullyUnlocked) {
         // 免費範圍整輪聽完、後面還有鎖住的字。
@@ -1012,6 +1015,7 @@ class AppState extends ChangeNotifier {
     _releaseV1Playback();
     _updateNowPlaying();
     notifyListeners();
+    unawaited(ReviewService.maybeAsk()); // 使用者停下＝自然的段落，條件到了才請求評分
   }
 
   Future<void> _cruiseLoop() async {
