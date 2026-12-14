@@ -314,5 +314,7 @@
   "lcLabQimenDesc": "La bàn Kỳ Môn Độn Giáp: hướng tốt ngay lúc này, chọn ngày giờ, phong thủy nhà",
   "speakExampleLabel": "Đọc câu ví dụ sau mỗi từ",
   "speakExampleFreeHint": "Đọc một câu Tiếng Anh thực dụng có từ đó (miễn phí: 5 câu/ngày)",
-  "speakExampleTranslationLabel": "Đọc cả bản dịch câu ví dụ"
+  "speakExampleTranslationLabel": "Đọc cả bản dịch câu ví dụ",
+  "onboardTrialBody": "Bạn thích vừa làm việc vừa nghe tiếng Anh chứ? Nâng cấp Premium để nghe trọn vẹn mọi nội dung.",
+  "onboardTrialNotNow": "Không, cảm ơn"
 }

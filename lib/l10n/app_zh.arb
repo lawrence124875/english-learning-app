@@ -573,5 +573,7 @@
   "lcLabQimenDesc": "奇門遁甲羅盤：即時吉方、擇時擇日、宅盤風水",
   "speakExampleLabel": "單字念完朗讀例句",
   "speakExampleFreeHint": "念一句含這個字的實用英文例句（免費版每天 5 句）",
-  "speakExampleTranslationLabel": "例句也朗讀翻譯"
+  "speakExampleTranslationLabel": "例句也朗讀翻譯",
+  "onboardTrialBody": "喜歡這樣邊做事邊聽英文嗎？升級 Premium，全部內容都能一路聽下去。",
+  "onboardTrialNotNow": "先不用"
 }

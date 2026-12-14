@@ -314,5 +314,7 @@
   "lcLabQimenDesc": "Boussole Qimen Dunjia : directions favorables, meilleur moment, feng shui de la maison",
   "speakExampleLabel": "Lire une phrase d'exemple après chaque mot",
   "speakExampleFreeHint": "Lit une phrase d'Anglais pratique avec ce mot (gratuit : 5 phrases par jour)",
-  "speakExampleTranslationLabel": "Lire aussi la traduction de la phrase"
+  "speakExampleTranslationLabel": "Lire aussi la traduction de la phrase",
+  "onboardTrialBody": "Vous aimez apprendre l'anglais en fond sonore au quotidien ? Passez à Premium pour écouter tout le contenu sans limite.",
+  "onboardTrialNotNow": "Non merci"
 }

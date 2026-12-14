@@ -314,5 +314,7 @@
   "lcLabQimenDesc": "Kompas Qimen Dunjia: pomyślne kierunki teraz, najlepszy czas, feng shui domu",
   "speakExampleLabel": "Czytaj przykładowe zdanie po każdym słowie",
   "speakExampleFreeHint": "Odtwarza zdanie z Praktycznego angielskiego z tym słowem (za darmo: 5 zdań dziennie)",
-  "speakExampleTranslationLabel": "Czytaj też tłumaczenie zdania"
+  "speakExampleTranslationLabel": "Czytaj też tłumaczenie zdania",
+  "onboardTrialBody": "Podoba Ci się nauka angielskiego w tle, przy codziennych zajęciach? Przejdź na Premium i słuchaj wszystkich treści bez ograniczeń.",
+  "onboardTrialNotNow": "Nie, dziękuję"
 }
