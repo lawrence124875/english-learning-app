@@ -157,6 +157,9 @@ class AdsService {
   static bool _pendingInterstitial = false;
   static bool _skipNextAppOpen = false;
 
+  /// 全螢幕廣告（插頁／開啟應用程式／獎勵）正在顯示：其他提示不要疊上去。
+  static bool get fullScreenAdShowing => _fullScreenAdShowing;
+
   static bool get _inForeground =>
       WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
 

@@ -314,5 +314,7 @@
   "lcLabQimenDesc": "Qimen Dunjia pusulası: şu anki uğurlu yönler, en iyi zaman, ev feng shui'si",
   "speakExampleLabel": "Her kelimeden sonra örnek cümle oku",
   "speakExampleFreeHint": "Kelimeyi içeren bir Pratik İngilizce cümlesi okur (ücretsiz: günde 5 cümle)",
-  "speakExampleTranslationLabel": "Cümlenin çevirisini de oku"
+  "speakExampleTranslationLabel": "Cümlenin çevirisini de oku",
+  "onboardTrialBody": "Başka işler yaparken İngilizce dinlemeyi sevdin mi? Premium'a geç, tüm içeriği sınırsız dinle.",
+  "onboardTrialNotNow": "Hayır, teşekkürler"
 }

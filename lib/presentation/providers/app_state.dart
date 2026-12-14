@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' show Random;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show WidgetsBinding, AppLifecycleState;
 import 'package:purchases_flutter/purchases_flutter.dart' show Package;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../domain/models/word_item.dart';
@@ -9,6 +10,7 @@ import '../../domain/services/playlist_builder.dart';
 import '../../domain/services/free_tier.dart';
 import '../../data/repositories/word_repository.dart';
 import '../../data/repositories/progress_repository.dart';
+import '../../data/sources/onboard_trial_prompt.dart';
 import '../../data/sources/review_service.dart';
 import '../../data/sources/tts_service.dart';
 import '../../data/sources/tts_audio_handler.dart';
@@ -58,7 +60,7 @@ class AppState extends ChangeNotifier {
         _audioHandler = audioHandler {
     _audioHandler?.bindCallbacks(
       onPlay: startCruise,
-      onPause: () async => stopCruise(),
+      onPause: () async => stopCruise(userPaused: true),
       onSkipNext: () => next(),
       onSkipPrevious: () => previous(),
     );
@@ -971,7 +973,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> togglePlay() async {
     if (isPlaying) {
-      stopCruise();
+      stopCruise(userPaused: true);
     } else {
       await startCruise();
     }
@@ -980,6 +982,8 @@ class AppState extends ChangeNotifier {
   Future<void> startCruise() async {
     if (isPlaying) return;
     isPlaying = true;
+    _sessionWords = 0;
+    _sessionStart = _now();
     AnalyticsService.playStart(currentDataset.id);
     unawaited(markFirstPlay());
     unawaited(_askNotificationPermissionOnce());
@@ -1005,7 +1009,42 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  void stopCruise() {
+  // --- v34：新使用者免費試用提示（OnboardTrialPrompt）---
+  int _sessionWords = 0;
+  DateTime? _sessionStart;
+
+  /// 該跳「免費試用」提示時遞增；首頁看到變化、畫面允許時才真的跳（一生一次）。
+  int onboardTrialPromptTick = 0;
+
+  /// 一次播放結束：記下是否「真的聽過」；使用者自己按停且在前景時，
+  /// 該跳試用提示就通知首頁（這次不請求評分，避免疊在一起），否則照舊請求評分。
+  Future<void> _endListeningSession(
+      {required int words, required Duration? listened, required bool userPaused}) async {
+    try {
+      if (listened != null) {
+        await OnboardTrialPrompt.recordSession(words: words, listened: listened);
+      }
+      if (userPaused &&
+          !isPlaying &&
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+          await OnboardTrialPrompt.isDue(isPremium: isPremium)) {
+        onboardTrialPromptTick++;
+        notifyListeners();
+        return;
+      }
+    } catch (e) {
+      debugPrint('試用提示判斷略過：$e');
+    }
+    await ReviewService.maybeAsk(); // 使用者停下＝自然的段落，條件到了才請求評分
+  }
+
+  /// [userPaused]：使用者自己按暫停（首頁播放鍵、鎖屏／通知列暫停）。
+  /// 換教材、手動上一個／下一個、V2 接管等內部停止為 false。
+  void stopCruise({bool userPaused = false}) {
+    final words = _sessionWords;
+    final start = _sessionStart;
+    _sessionWords = 0;
+    _sessionStart = null;
     isPlaying = false;
     _cruiseGen++;
     _speakGen++; // 讓正在進行的朗讀流程不再接著念重複/翻譯
@@ -1015,7 +1054,10 @@ class AppState extends ChangeNotifier {
     _releaseV1Playback();
     _updateNowPlaying();
     notifyListeners();
-    unawaited(ReviewService.maybeAsk()); // 使用者停下＝自然的段落，條件到了才請求評分
+    unawaited(_endListeningSession(
+        words: words,
+        listened: start == null ? null : _now().difference(start),
+        userPaused: userPaused));
   }
 
   Future<void> _cruiseLoop() async {
@@ -1024,6 +1066,7 @@ class AppState extends ChangeNotifier {
     while (alive()) {
       await _speakCurrent();
       if (!alive()) break;
+      _sessionWords++;
       await Future.delayed(
           Duration(milliseconds: (settings.intervalSeconds * 1000).round()));
       if (!alive()) break;

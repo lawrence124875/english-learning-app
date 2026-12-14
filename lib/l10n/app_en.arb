@@ -314,5 +314,7 @@
   "lcLabQimenDesc": "Qimen Dunjia compass: lucky directions now, best timing, home feng shui",
   "speakExampleLabel": "Read an example sentence after each word",
   "speakExampleFreeHint": "Plays a Practical English sentence with the word (free: 5 sentences a day)",
-  "speakExampleTranslationLabel": "Also read the sentence translation"
+  "speakExampleTranslationLabel": "Also read the sentence translation",
+  "onboardTrialBody": "Enjoying English in the background while you go about your day? Go Premium and keep listening to everything.",
+  "onboardTrialNotNow": "No thanks"
 }

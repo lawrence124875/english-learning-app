@@ -314,5 +314,7 @@
   "lcLabQimenDesc": "기문둔갑 나침반: 지금의 길방, 택일·택시, 집 풍수",
   "speakExampleLabel": "단어 다음에 예문 읽기",
   "speakExampleFreeHint": "그 단어가 들어간 실용 영어 예문을 읽어 줍니다(무료: 하루 5문장)",
-  "speakExampleTranslationLabel": "예문 번역도 읽기"
+  "speakExampleTranslationLabel": "예문 번역도 읽기",
+  "onboardTrialBody": "일상 속에서 듣는 영어, 마음에 드셨나요? Premium으로 모든 콘텐츠를 계속 들어 보세요.",
+  "onboardTrialNotNow": "지금은 괜찮아요"
 }

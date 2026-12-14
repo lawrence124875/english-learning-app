@@ -8,6 +8,7 @@ import '../widgets/unlock_banner.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../widgets/fit_word_area.dart';
 import '../widgets/free_limit_sheet.dart';
+import '../widgets/onboard_trial_sheet.dart';
 import '../../domain/services/free_tier.dart';
 import '../app_theme.dart';
 import 'voice_test_screen.dart';
@@ -25,6 +26,8 @@ import '../dataset_labels.dart';
 import '../../data/sources/update_service.dart';
 import '../../data/sources/analytics_service.dart';
 import '../../data/sources/ads_service.dart';
+import '../../data/sources/onboard_trial_prompt.dart';
+import '../../data/sources/paywall_offer.dart';
 import '../../practical_english/practical_english_release.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -48,6 +51,41 @@ class HomeScreenState extends State<HomeScreen> {
       // 第一次開啟 App 時顯示特色介紹（看過就不再自動出現）。
       _showIntroductions();
       _checkForUpdate();
+    });
+  }
+
+  /// v34：已處理過的試用提示通知次數（AppState.onboardTrialPromptTick）。
+  int _seenTrialTick = 0;
+  bool _trialSheetPending = false;
+
+  /// 使用者按停後，AppState 判斷該跳免費試用提示 → 這裡確認畫面允許才跳
+  /// （首頁是最上層：沒有首次介紹、免費額度提示或其他底部選單；沒有全螢幕廣告；
+  /// App 在前景）。不允許就不記錄，下次按停再試。真的跳出才寫入「已跳過」。
+  void _checkOnboardTrial(AppState appState) {
+    final tick = appState.onboardTrialPromptTick;
+    if (tick == _seenTrialTick) return;
+    _seenTrialTick = tick;
+    if (_trialSheetPending) return;
+    _trialSheetPending = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        final trialDays = await PaywallOffer.defaultTrialDays();
+        if (!mounted) return;
+        if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+        if (WidgetsBinding.instance.lifecycleState !=
+            AppLifecycleState.resumed) {
+          return;
+        }
+        if (AdsService.fullScreenAdShowing || appState.isPremium) return;
+        if (appState.isPlaying) return;
+        if (!await OnboardTrialPrompt.take(isPremium: appState.isPremium)) {
+          return;
+        }
+        if (!mounted) return;
+        await showOnboardTrialSheet(context, trialDays: trialDays);
+      } finally {
+        _trialSheetPending = false;
+      }
     });
   }
 
@@ -79,6 +117,8 @@ class HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
     final palette = AppPalette.of(context);
+
+    if (!previewMode) _checkOnboardTrial(appState);
 
     if (appState.isLoading) {
       return const Scaffold(

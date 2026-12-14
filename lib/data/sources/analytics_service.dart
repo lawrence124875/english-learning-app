@@ -87,6 +87,17 @@ class AnalyticsService {
   static void trialStart(String packageId) =>
       _log('trial_start', {'package_id': packageId});
 
+  // --- 新使用者免費試用提示（v34，一生一次）---
+
+  /// 試用提示跳出。
+  static void onboardTrialShown() => _log('onboard_trial_shown');
+
+  /// 按「開始免費試用／升級 Premium」（接著開付費牆 source=onboard_trial）。
+  static void onboardTrialTap() => _log('onboard_trial_tap');
+
+  /// 按「先不用」或滑掉／點外面關閉。
+  static void onboardTrialDismiss() => _log('onboard_trial_dismiss');
+
   static void importCsv(int itemCount) =>
       _log('import_csv', {'item_count': itemCount});
 

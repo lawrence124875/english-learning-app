@@ -314,5 +314,7 @@
   "lcLabQimenDesc": "Qimen-Dunjia-Kompass: günstige Richtungen jetzt, bester Zeitpunkt, Feng Shui fürs Zuhause",
   "speakExampleLabel": "Nach jedem Wort einen Beispielsatz vorlesen",
   "speakExampleFreeHint": "Spielt einen Praxis-Englisch-Satz mit dem Wort (kostenlos: 5 Sätze pro Tag)",
-  "speakExampleTranslationLabel": "Auch die Satzübersetzung vorlesen"
+  "speakExampleTranslationLabel": "Auch die Satzübersetzung vorlesen",
+  "onboardTrialBody": "Gefällt dir Englischlernen nebenbei? Mit Premium hörst du alle Inhalte ohne Grenzen.",
+  "onboardTrialNotNow": "Nein, danke"
 }
