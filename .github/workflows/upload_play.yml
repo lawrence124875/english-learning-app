@@ -1,0 +1,59 @@
+# 手動觸發：把 english-app-builds Release 的 AAB 上傳到 Google Play 正式版並送審。
+# 需要 Secret PLAY_SERVICE_ACCOUNT_JSON（Play 服務帳戶 JSON）。不影響既有建置流程。
+name: Upload to Google Play
+
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: 'english-app-builds 的 android-release-run 編號（例如 252）'
+        required: true
+      track:
+        description: '軌道'
+        required: true
+        default: production
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download AAB from english-app-builds
+        env:
+          GH_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
+        run: |
+          mkdir -p out
+          gh release download "android-release-run${{ inputs.run }}" -R lawrence124875/english-app-builds -p '*.aab' -D out
+          ls -l out
+          aab=$(ls out/*.aab | head -n 1)
+          code=$(basename "$aab" | sed -E 's/.*\+([0-9]+)_run.*/\1/')
+          echo "AAB=$aab" >> "$GITHUB_ENV"
+          echo "CODE=$code" >> "$GITHUB_ENV"
+          echo "NAME=$(basename "$aab" .aab | sed -E 's/^release_//; s/_run[0-9]+$//')" >> "$GITHUB_ENV"
+
+      - name: Build whatsnew files from release notes
+        run: |
+          f="store_assets/release_notes_v${CODE}.md"
+          test -f "$f" || { echo "找不到 $f"; exit 1; }
+          mkdir -p whatsnew
+          python3 - "$f" << 'PY'
+          import re, sys
+          s = open(sys.argv[1], encoding="utf-8").read()
+          for tag, body in re.findall(r"<([A-Za-z0-9-]+)>\n(.*?)\n</\1>", s, re.S):
+              body = body.strip()
+              assert len(body) <= 500, (tag, len(body))
+              open(f"whatsnew/whatsnew-{tag}", "w", encoding="utf-8").write(body)
+              print(tag, len(body))
+          PY
+
+      - name: Upload to Google Play
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: tw.bcc.englishapp
+          releaseFiles: ${{ env.AAB }}
+          releaseName: ${{ env.NAME }}
+          track: ${{ inputs.track }}
+          status: completed
+          whatsNewDirectory: whatsnew
