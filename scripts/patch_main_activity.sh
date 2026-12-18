@@ -69,3 +69,37 @@ with open(path, "w", encoding="utf-8") as f:
 print("MainActivity launchMode 已設為 singleTask")
 PYEOF
 fi
+
+# ── 明確啟用無邊框（第三十五版，2026-12-18）──
+# Play Console 提醒「可能不會向所有使用者顯示無邊框畫面」：Android 15 以前的
+# 裝置需由 App 自己啟用無邊框。FlutterActivity 不是 ComponentActivity，
+# 不能呼叫 enableEdgeToEdge()，改用 WindowCompat（效果相同）。Dart 端早已
+# SystemUiMode.edgeToEdge＋透明系統列＋SafeArea，畫面不變。
+MAIN_ACTIVITY=$(find android/app/src/main -name "MainActivity.kt" | head -n 1)
+if [ -n "$MAIN_ACTIVITY" ]; then
+MAIN_ACTIVITY="$MAIN_ACTIVITY" python3 << 'PYEOF'
+import os, re
+path = os.environ["MAIN_ACTIVITY"]
+with open(path, encoding="utf-8") as f:
+    content = f.read()
+if "setDecorFitsSystemWindows" not in content:
+    content = re.sub(r'^(package [^\n]+\n)',
+                     r'\1\nimport android.os.Bundle\nimport androidx.core.view.WindowCompat\n',
+                     content, count=1, flags=re.M)
+    body = (
+        "class MainActivity : AudioServiceActivity() {\n"
+        "    override fun onCreate(savedInstanceState: Bundle?) {\n"
+        "        WindowCompat.setDecorFitsSystemWindows(window, false)\n"
+        "        super.onCreate(savedInstanceState)\n"
+        "    }\n"
+        "}\n"
+    )
+    content, n = re.subn(r'class MainActivity\s*:\s*AudioServiceActivity\(\)\s*(\{\s*\})?\s*$',
+                         body, content, flags=re.S)
+    if n != 1:
+        raise SystemExit("MainActivity 結構不符，無法加入無邊框設定")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+print("MainActivity 已明確啟用無邊框")
+PYEOF
+fi
