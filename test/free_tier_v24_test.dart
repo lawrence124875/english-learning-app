@@ -131,25 +131,46 @@ void main() {
       now = DateTime(2026, 10, 28, 9);
     });
 
-    test('rewarded unlock: +20 x3, kept after restart, gone next day',
+    test('ad unlock: start 20, +20 per ad, no daily limit, kept, capped at 1/3',
         () async {
       final app = make()..debugPreview(data: [_ds('ngsl', 300)]);
-      expect(app.unlockedCount(app.currentDataset), 100);
-      for (var i = 0; i < 3; i++) {
+      await app.loadFreeDaily();
+      expect(app.unlockedCount(app.currentDataset), 20);
+      expect(app.canUnlockMoreWithAd, isTrue);
+      for (var i = 0; i < 4; i++) {
         expect(await app.unlockMoreViaRewardedAd(), isTrue);
       }
+      expect(app.unlockedCount(app.currentDataset), 100);
+      expect(app.canUnlockMoreWithAd, isFalse);
       expect(await app.unlockMoreViaRewardedAd(), isFalse);
-      expect(app.unlockedCount(app.currentDataset), 160);
-      expect(app.rewardedUsesLeft, 0);
-
-      final restarted = make()..debugPreview(data: [_ds('ngsl', 300)]);
-      await restarted.loadFreeDaily();
-      expect(restarted.unlockedCount(restarted.currentDataset), 160);
-      expect(restarted.rewardedUsesLeft, 0);
 
       now = DateTime(2026, 10, 29, 0, 1);
+      final restarted = make()..debugPreview(data: [_ds('ngsl', 300)]);
+      await restarted.loadFreeDaily();
       expect(restarted.unlockedCount(restarted.currentDataset), 100);
-      expect(restarted.rewardedUsesLeft, 3);
+    });
+
+    test('ad unlocks are per list and survive restart', () async {
+      final app = make()
+        ..debugPreview(data: [_ds('ngsl', 300), _ds('spoken', 300)]);
+      await app.loadFreeDaily();
+      expect(await app.unlockMoreViaRewardedAd(), isTrue);
+      final restarted = make()
+        ..debugPreview(data: [_ds('ngsl', 300), _ds('spoken', 300)]);
+      await restarted.loadFreeDaily();
+      expect(restarted.unlockedCount(restarted.datasets[0]), 40);
+      expect(restarted.unlockedCount(restarted.datasets[1]), 20);
+    });
+
+    test('users who already listened before the change keep the first third',
+        () async {
+      SharedPreferences.setMockInitialValues({
+        'stats_all_learned_v1': ['ngsl:1']
+      });
+      final app = make()..debugPreview(data: [_ds('ngsl', 300)]);
+      await app.loadFreeDaily();
+      expect(app.unlockedCount(app.currentDataset), 100);
+      expect(app.canUnlockMoreWithAd, isFalse);
     });
 
     test('starred: 30 total across lists, legacy >30 kept but no new adds',

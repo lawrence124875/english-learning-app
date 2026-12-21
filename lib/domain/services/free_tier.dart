@@ -2,13 +2,16 @@ import 'dart:convert';
 
 /// 免費版規則（2026-10-28 定案，v24 起）。數字集中在這裡，畫面與測試共用。
 class FreeTierRules {
-  /// 單字教材：前 1/3 免費（不分段）。
+  /// 單字教材：免費版最多開到前 1/3（2026-12-21 起要看廣告逐步開到這裡）。
   static const unlockFraction = 1 / 3;
 
-  /// 每看一次獎勵廣告，在 1/3 之後多開的數量。
+  /// 一開始免費開放的數量（2026-12-21 Lawrence 定案：先開 20 個）。
+  static const freeStartCount = 20;
+
+  /// 每看一次獎勵廣告多開的數量（累積保留、不限次，開到前 1/3 為止）。
   static const rewardedUnlockAmount = 20;
 
-  /// 獎勵廣告每日上限（本機日期）。
+  /// 舊版（v24–0.5.3）每日 3 次、當天有效的上限；只剩 [FreeDailyState] 相容用，畫面已不使用。
   static const rewardedDailyLimit = 3;
 
   /// 不熟悉單字庫：所有教材合計上限。
@@ -101,6 +104,61 @@ class FreeDailyState {
       ).forDay(today);
     } catch (_) {
       return FreeDailyState(day: today);
+    }
+  }
+}
+
+/// 看廣告累積解鎖（2026-12-21 起，Lawrence 定案）：
+/// - 每份教材一開始開 [FreeTierRules.freeStartCount] 個；
+/// - 每看一次獎勵廣告多開 20 個，不限次、不分日、不歸零；
+/// - 最多開到前 1/3，之後只能訂閱。
+/// 舊使用者（改版前已聽過單字）保留原本的前 1/3，不收回。
+class AdUnlocks {
+  final Map<String, int> extra;
+  final bool legacyFullFree;
+
+  const AdUnlocks({this.extra = const {}, this.legacyFullFree = false});
+
+  static const prefsKey = 'free_ad_unlock_v1';
+
+  /// 免費版上限：前 1/3。
+  static int capFor(int total) =>
+      (total * FreeTierRules.unlockFraction).floor();
+
+  int unlockedFor(String datasetId, int total) {
+    final cap = capFor(total);
+    if (legacyFullFree) return cap;
+    return (FreeTierRules.freeStartCount + (extra[datasetId] ?? 0))
+        .clamp(0, cap);
+  }
+
+  bool canUnlockMore(String datasetId, int total) =>
+      unlockedFor(datasetId, total) < capFor(total);
+
+  AdUnlocks withUnlock(String datasetId) => AdUnlocks(
+        extra: {
+          ...extra,
+          datasetId:
+              (extra[datasetId] ?? 0) + FreeTierRules.rewardedUnlockAmount,
+        },
+        legacyFullFree: legacyFullFree,
+      );
+
+  String toJsonString() =>
+      jsonEncode({'extra': extra, 'legacy': legacyFullFree});
+
+  /// 解析失敗時回傳 null（呼叫端當成第一次）。
+  static AdUnlocks? fromJsonString(String? raw) {
+    if (raw == null) return null;
+    try {
+      final m = jsonDecode(raw) as Map<String, dynamic>;
+      return AdUnlocks(
+        extra: (m['extra'] as Map<String, dynamic>)
+            .map((k, v) => MapEntry(k, (v as num).toInt())),
+        legacyFullFree: m['legacy'] as bool? ?? false,
+      );
+    } catch (_) {
+      return null;
     }
   }
 }

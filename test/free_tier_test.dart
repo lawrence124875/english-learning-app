@@ -38,10 +38,11 @@ void main() {
       progressRepository: ProgressRepository(),
       ttsService: _Tts());
 
-  test('free tier: 1/3 of built-in and custom lists (unchanged in v20)', () {
+  test('free tier: starts at 20 (2026-12-21), never more than 1/3', () {
     final s = state();
-    expect(s.unlockedCount(_ds(2809, builtIn: true)), 936);
-    expect(s.unlockedCount(_ds(300)), 100);
+    expect(s.unlockedCount(_ds(2809, builtIn: true)), 20);
+    expect(s.unlockedCount(_ds(300)), 20);
+    expect(s.unlockedCount(_ds(30)), 10); // 小清單：1/3 比 20 少
     s.isPremium = true;
     expect(s.unlockedCount(_ds(300)), 300);
   });
