@@ -288,6 +288,8 @@
   "unlockWatchAdLeft": "Watch an ad +20 ({count} left today)",
   "unlockDailyLimitReached": "You've used all 3 for today. Come back tomorrow, or upgrade to Premium to unlock everything.",
   "unlockTodayOnly": "Items unlocked with ads last for today and reset tomorrow.",
+  "unlockAdKept": "Items you unlock with ads stay unlocked, up to the first third of the list. Go Premium for the rest.",
+  "unlockFreeMaxReached": "You've unlocked the whole free range (the first third). Go Premium to unlock everything.",
   "starLimitTitle": "Your unfamiliar-words list is full (30)",
   "starLimitBody": "Upgrade to save unlimited words and play only the ones you find hard.",
   "peDailyLimitTitle": "You've used today's 5 free sentences",

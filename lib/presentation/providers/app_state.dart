@@ -172,12 +172,25 @@ class AppState extends ChangeNotifier {
 
   FreeDailyState get _today => _daily.forDay(freeTierDayKey(_now()));
 
+  /// 看廣告累積解鎖的數量（不分日、不歸零，開到前 1/3 為止）。
+  AdUnlocks _adUnlocks = const AdUnlocks();
+
   @visibleForTesting
   Future<void> loadFreeDaily() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       _daily = FreeDailyState.fromJsonString(
           prefs.getString(FreeDailyState.prefsKey), freeTierDayKey(_now()));
+      final saved = AdUnlocks.fromJsonString(prefs.getString(AdUnlocks.prefsKey));
+      if (saved != null) {
+        _adUnlocks = saved;
+      } else {
+        // 第一次用新規則：改版前已聽過單字的舊使用者保留原本的前 1/3。
+        final legacy =
+            (prefs.getStringList('stats_all_learned_v1') ?? const []).isNotEmpty;
+        _adUnlocks = AdUnlocks(legacyFullFree: legacy);
+        await prefs.setString(AdUnlocks.prefsKey, _adUnlocks.toJsonString());
+      }
     } catch (e) {
       debugPrint('免費版每日額度讀取失敗（當成新的一天）：$e');
     }
@@ -196,13 +209,15 @@ class AppState extends ChangeNotifier {
   /// Premium 使用者永遠回傳整份教材的長度。
   int unlockedCount(WordDataset dataset) {
     if (isPremium) return dataset.items.length;
-    final base = (dataset.items.length * FreeTierRules.unlockFraction).floor();
-    final extra = _today.extraUnlocked[dataset.id] ?? 0;
-    return (base + extra).clamp(0, dataset.items.length);
+    return _adUnlocks
+        .unlockedFor(dataset.id, dataset.items.length)
+        .clamp(0, dataset.items.length);
   }
 
-  /// 今天還能看幾次獎勵廣告（每日上限 3 次）。
-  int get rewardedUsesLeft => _today.rewardedLeft;
+  /// 目前教材還能不能看廣告多開 20 個（不限次，開到前 1/3 為止）。
+  bool get canUnlockMoreWithAd =>
+      !isPremium &&
+      _adUnlocks.canUnlockMore(currentDataset.id, currentDataset.items.length);
 
   /// 所有教材合計的 ★ 數（免費版上限 30）。
   int get totalStarredCount =>
@@ -423,14 +438,18 @@ class AppState extends ChangeNotifier {
     return DatasetPlaybackState(playlist: playlist, currentStep: 0);
   }
 
-  /// 看完一次獎勵廣告（或廣告載入失敗／無填充）後呼叫：目前教材當天多開
-  /// 20 個並計入次數。已達每日上限時不解鎖，回傳 false。
+  /// 看完一次獎勵廣告（或廣告載入失敗／無填充）後呼叫：目前教材多開 20 個並保留。
+  /// 已開到前 1/3 時不解鎖，回傳 false。
   Future<bool> unlockMoreViaRewardedAd() async {
     final dataset = currentDataset;
-    final next = _today.withRewardedUnlock(dataset.id);
-    if (next == null) return false;
-    _daily = next;
-    await _saveDaily();
+    if (!canUnlockMoreWithAd) return false;
+    _adUnlocks = _adUnlocks.withUnlock(dataset.id);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(AdUnlocks.prefsKey, _adUnlocks.toJsonString());
+    } catch (e) {
+      debugPrint('看廣告解鎖寫入失敗：$e');
+    }
     _playbackStates[dataset.id] = _rebuildPlaylist(dataset, currentStarred);
     await _persistCurrentProgress();
     notifyListeners();

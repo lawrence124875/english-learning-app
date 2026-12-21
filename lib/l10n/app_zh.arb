@@ -543,6 +543,8 @@
   "@unlockWatchAdLeft": {"placeholders": {"count": {"type": "int"}}},
   "unlockDailyLimitReached": "今天的 3 次都用完了，明天再來，或升級 Premium 全部解鎖。",
   "unlockTodayOnly": "看廣告解鎖的項目當天有效，隔天歸零。",
+  "unlockAdKept": "看廣告解鎖的項目會一直保留，最多開到前 1/3；之後升級 Premium 解鎖全部。",
+  "unlockFreeMaxReached": "前 1/3 的免費範圍都已解鎖，升級 Premium 就能解鎖全部。",
   "starLimitTitle": "不熟悉單字庫已滿 30 個",
   "starLimitBody": "升級可無限收藏並只播不熟悉的字。",
   "peDailyLimitTitle": "今天的 5 句免費額度用完了",

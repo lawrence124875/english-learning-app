@@ -288,6 +288,8 @@
   "unlockWatchAdLeft": "Reklam izle +20 (bugün {count} hak kaldı)",
   "unlockDailyLimitReached": "Bugünkü 3 hakkının hepsini kullandın. Yarın tekrar gel veya her şeyi açmak için Premium'a geç.",
   "unlockTodayOnly": "Reklamla açılan öğeler bugün geçerlidir, yarın sıfırlanır.",
+  "unlockAdKept": "Reklamla açtığın öğeler açık kalır; listenin ilk üçte birine kadar açabilirsin. Gerisi için Premium'a geç.",
+  "unlockFreeMaxReached": "Ücretsiz bölümün tamamını (ilk üçte bir) açtın. Hepsini açmak için Premium'a geç.",
   "starLimitTitle": "Zor kelime listen dolu (30)",
   "starLimitBody": "Sınırsız kelime kaydetmek ve sadece zorlandıklarını dinlemek için Premium'a geç.",
   "peDailyLimitTitle": "Bugünkü 5 ücretsiz cümleni kullandın",

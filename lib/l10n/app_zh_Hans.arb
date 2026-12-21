@@ -288,6 +288,8 @@
   "unlockWatchAdLeft": "看广告 +20（今天还剩 {count} 次）",
   "unlockDailyLimitReached": "今天的 3 次都用完了，明天再来，或升级 Premium 全部解锁。",
   "unlockTodayOnly": "看广告解锁的项目当天有效，隔天归零。",
+  "unlockAdKept": "看广告解锁的项目会一直保留，最多开到前 1/3；之后升级 Premium 解锁全部。",
+  "unlockFreeMaxReached": "前 1/3 的免费范围都已解锁，升级 Premium 就能解锁全部。",
   "starLimitTitle": "不熟悉单词库已满 30 个",
   "starLimitBody": "升级可无限收藏并只播不熟悉的词。",
   "peDailyLimitTitle": "今天的 5 句免费额度用完了",

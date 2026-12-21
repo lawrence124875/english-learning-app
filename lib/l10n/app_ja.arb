@@ -288,6 +288,8 @@
   "unlockWatchAdLeft": "広告を見て +20（今日はあと {count} 回）",
   "unlockDailyLimitReached": "今日の3回をすべて使いました。また明日来るか、Premium にアップグレードしてすべて解放しましょう。",
   "unlockTodayOnly": "広告で解放した項目は当日のみ有効で、翌日にリセットされます。",
+  "unlockAdKept": "広告で解除した項目はずっと使えます（最大で最初の 1/3 まで）。残りは Premium で解除できます。",
+  "unlockFreeMaxReached": "無料範囲（最初の 1/3）はすべて解除済みです。Premium にアップグレードするとすべて解除できます。",
   "starLimitTitle": "苦手な単語リストが上限の30個です",
   "starLimitBody": "アップグレードすると無制限に保存でき、苦手な単語だけを再生できます。",
   "peDailyLimitTitle": "今日の無料5文を使い切りました",

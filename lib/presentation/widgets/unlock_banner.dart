@@ -13,7 +13,8 @@ import 'premium_cta_label.dart';
 /// 免費版顯示：目前教材已解鎖數量 / 總數。
 /// 0.3.0 起縮成一行＋「解鎖更多」按鈕，點開再選「看廣告 +20」或
 /// 「升級 Premium」，讓首頁視覺集中在單字上。
-/// v24：看廣告每日 3 次、當天有效；廣告載入失敗或無填充時仍給該次解鎖。
+/// 2026-12-21：一開始開 20 個，看廣告每次 +20、不限次、累積保留，開到前 1/3 為止；
+/// 廣告載入失敗或無填充時仍給該次解鎖。
 class UnlockBanner extends StatefulWidget {
   const UnlockBanner({super.key});
 
@@ -169,10 +170,12 @@ class _UnlockBannerState extends State<UnlockBanner> {
                         fontWeight: FontWeight.w700, fontSize: 16)),
                 if (freeRangeDone) ...[
                   const SizedBox(height: 8),
-                  Text(l.freeRangeDoneBody),
+                  Text(appState.canUnlockMoreWithAd
+                      ? l.freeRangeDoneBody
+                      : l.unlockFreeMaxReached),
                 ],
                 const SizedBox(height: 16),
-                if (appState.rewardedUsesLeft > 0) ...[
+                if (appState.canUnlockMoreWithAd) ...[
                   OutlinedButton.icon(
                     onPressed: _loadingRewarded
                         ? null
@@ -183,14 +186,14 @@ class _UnlockBannerState extends State<UnlockBanner> {
                     icon: const Icon(Icons.play_circle_outline),
                     label: Text(_loadingRewarded
                         ? l.unlockAdLoading
-                        : l.unlockWatchAdLeft(appState.rewardedUsesLeft)),
+                        : l.unlockWatchAd),
                   ),
                   const SizedBox(height: 6),
-                  Text(l.unlockTodayOnly,
+                  Text(l.unlockAdKept,
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                ] else
-                  Text(l.unlockDailyLimitReached),
+                ] else if (!freeRangeDone)
+                  Text(l.unlockFreeMaxReached),
                 const SizedBox(height: 10),
                 FilledButton.icon(
                   onPressed: () {

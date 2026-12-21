@@ -288,6 +288,8 @@
   "unlockWatchAdLeft": "Assistir a um anúncio +20 ({count} restantes hoje)",
   "unlockDailyLimitReached": "Você já usou as 3 de hoje. Volte amanhã ou assine o Premium para desbloquear tudo.",
   "unlockTodayOnly": "O que você desbloqueia com anúncios vale hoje e é zerado amanhã.",
+  "unlockAdKept": "O que você desbloquear com anúncios continua desbloqueado, até o primeiro terço da lista. Com o Premium, você libera o resto.",
+  "unlockFreeMaxReached": "Você desbloqueou toda a parte gratuita (o primeiro terço). Assine o Premium para desbloquear tudo.",
   "starLimitTitle": "Sua lista de palavras difíceis está cheia (30)",
   "starLimitBody": "Faça upgrade para salvar palavras sem limite e tocar só as difíceis.",
   "peDailyLimitTitle": "Você já usou as 5 frases grátis de hoje",
