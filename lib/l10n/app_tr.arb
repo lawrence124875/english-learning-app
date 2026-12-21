@@ -290,6 +290,7 @@
   "unlockTodayOnly": "Reklamla açılan öğeler bugün geçerlidir, yarın sıfırlanır.",
   "unlockAdKept": "Reklamla açtığın öğeler açık kalır; listenin ilk üçte birine kadar açabilirsin. Gerisi için Premium'a geç.",
   "unlockFreeMaxReached": "Ücretsiz bölümün tamamını (ilk üçte bir) açtın. Hepsini açmak için Premium'a geç.",
+  "paywallPricePitch": "İngilizceyi gerçekten öğrenmeye karar ver: ayda sadece {monthly}, yılda sadece {yearly}!",
   "starLimitTitle": "Zor kelime listen dolu (30)",
   "starLimitBody": "Sınırsız kelime kaydetmek ve sadece zorlandıklarını dinlemek için Premium'a geç.",
   "peDailyLimitTitle": "Bugünkü 5 ücretsiz cümleni kullandın",

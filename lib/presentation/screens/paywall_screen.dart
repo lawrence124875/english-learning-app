@@ -133,6 +133,14 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       style: const TextStyle(
                           fontSize: 22, fontWeight: FontWeight.bold),
                     ),
+                    if (_pricePitch(l) != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        _pricePitch(l)!,
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w600),
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     // 只列免費版沒有的好處（背景播放、鎖屏免費版也有，不列）。
                     _BenefitRow(text: l.paywallBenefitAllContent),
@@ -182,6 +190,24 @@ class _PaywallScreenState extends State<PaywallScreen> {
     final pkg = PaywallOffer.defaultPackage(packages);
     final days = pkg == null ? null : PaywallOffer.trialDays(pkg.storeProduct);
     return days != null ? l.paywallHeadlineTrial(days) : l.paywallHeadline;
+  }
+
+  /// 「下定決心學好英文，每月只要 X，一年只要 Y」（2026-12-21 Lawrence）。
+  /// 金額用 Google Play 回傳的當地價格字串；月繳或年繳缺一就不顯示。
+  String? _pricePitch(AppLocalizations l) {
+    final packages = _offerings?.current?.availablePackages ?? const <Package>[];
+    Package? of(PackageType t) {
+      for (final p in packages) {
+        if (p.packageType == t) return p;
+      }
+      return null;
+    }
+
+    final monthly = of(PackageType.monthly);
+    final annual = of(PackageType.annual);
+    if (monthly == null || annual == null) return null;
+    return l.paywallPricePitch(
+        monthly.storeProduct.priceString, annual.storeProduct.priceString);
   }
 
   /// 方案名稱改用 App 自己的多語言文字，而不是直接顯示

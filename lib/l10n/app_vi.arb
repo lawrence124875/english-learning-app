@@ -290,6 +290,7 @@
   "unlockTodayOnly": "Mục mở bằng quảng cáo chỉ có hiệu lực trong hôm nay, ngày mai sẽ đặt lại.",
   "unlockAdKept": "Mục mở khóa bằng quảng cáo sẽ được giữ lại, tối đa đến 1/3 đầu danh sách. Nâng cấp Premium để mở phần còn lại.",
   "unlockFreeMaxReached": "Bạn đã mở khóa toàn bộ phần miễn phí (1/3 đầu). Nâng cấp Premium để mở khóa tất cả.",
+  "paywallPricePitch": "Quyết tâm học giỏi tiếng Anh: chỉ {monthly} mỗi tháng, hoặc {yearly} mỗi năm!",
   "starLimitTitle": "Danh sách từ chưa thuộc đã đầy (30 từ)",
   "starLimitBody": "Nâng cấp để lưu không giới hạn và chỉ phát những từ chưa thuộc.",
   "peDailyLimitTitle": "Bạn đã dùng hết 5 câu miễn phí hôm nay",

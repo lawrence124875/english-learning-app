@@ -290,6 +290,7 @@
   "unlockTodayOnly": "Item yang dibuka lewat iklan berlaku hari ini dan direset besok.",
   "unlockAdKept": "Item yang dibuka dengan iklan tetap terbuka, sampai sepertiga pertama daftar. Buka sisanya dengan Premium.",
   "unlockFreeMaxReached": "Kamu sudah membuka seluruh bagian gratis (sepertiga pertama). Upgrade ke Premium untuk membuka semuanya.",
+  "paywallPricePitch": "Bertekad menguasai bahasa Inggris: cukup {monthly} per bulan, atau {yearly} per tahun!",
   "starLimitTitle": "Daftar kata belum hafal sudah penuh (30)",
   "starLimitBody": "Upgrade untuk menyimpan tanpa batas dan hanya memutar kata yang belum hafal.",
   "peDailyLimitTitle": "Kamu sudah memakai 5 kalimat gratis hari ini",

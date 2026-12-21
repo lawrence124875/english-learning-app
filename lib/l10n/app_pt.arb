@@ -290,6 +290,7 @@
   "unlockTodayOnly": "O que você desbloqueia com anúncios vale hoje e é zerado amanhã.",
   "unlockAdKept": "O que você desbloquear com anúncios continua desbloqueado, até o primeiro terço da lista. Com o Premium, você libera o resto.",
   "unlockFreeMaxReached": "Você desbloqueou toda a parte gratuita (o primeiro terço). Assine o Premium para desbloquear tudo.",
+  "paywallPricePitch": "Decida aprender inglês de verdade: só {monthly} por mês ou {yearly} por ano!",
   "starLimitTitle": "Sua lista de palavras difíceis está cheia (30)",
   "starLimitBody": "Faça upgrade para salvar palavras sem limite e tocar só as difíceis.",
   "peDailyLimitTitle": "Você já usou as 5 frases grátis de hoje",

@@ -290,6 +290,7 @@
   "unlockTodayOnly": "Le voci sbloccate con gli annunci valgono per oggi e si azzerano domani.",
   "unlockAdKept": "Gli elementi sbloccati con gli annunci restano sbloccati, fino al primo terzo dell'elenco. Con Premium sblocchi il resto.",
   "unlockFreeMaxReached": "Hai sbloccato tutta la parte gratuita (il primo terzo). Passa a Premium per sbloccare tutto.",
+  "paywallPricePitch": "Decidi di imparare davvero l'inglese: solo {monthly} al mese o {yearly} all'anno!",
   "starLimitTitle": "La lista di parole difficili è piena (30)",
   "starLimitBody": "Passa a Premium per salvare parole senza limiti e ascoltare solo quelle che trovi difficili.",
   "peDailyLimitTitle": "Hai usato le 5 frasi gratuite di oggi",
