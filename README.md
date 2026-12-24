@@ -15,3 +15,11 @@ Flutter 英語單字背景朗讀 App（Android）。內建 NGSL 2809、NGSL-Spok
 - NGSL 2809 / NGSL-Spoken 720：CC BY-SA 4.0（Browne, Culligan & Phillips）
 - PhaVE List 150：CC BY 4.0（Garnier & Schmitt）
 - PHRASE List 506：Martinez & Schmitt (2012)
+
+## 下載與教學
+
+- [Google Play 下載](https://play.google.com/store/apps/details?id=tw.bcc.englishapp)
+- [App 介紹與全部教學](https://lawrence124875.github.io/zh-TW/english/)（[English](https://lawrence124875.github.io/en/english/)）
+- [用聽的背單字](https://lawrence124875.github.io/zh-TW/english/learn-words-by-listening/)
+- [NGSL 是什麼](https://lawrence124875.github.io/zh-TW/english/what-is-ngsl/)
+- [間隔重複背單字](https://lawrence124875.github.io/zh-TW/english/spaced-repetition/)
