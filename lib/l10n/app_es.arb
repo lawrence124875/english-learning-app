@@ -320,5 +320,15 @@
   "onboardTrialBody": "¿Te gusta aprender inglés mientras haces otras cosas? Hazte Premium y escucha todo el contenido sin límites.",
   "onboardTrialNotNow": "No, gracias",
   "widgetSpeakOnNextLabel": "Widget de inicio: leer en voz alta al pulsar «Siguiente»",
-  "widgetNoStarredHint": "Aún no marcaste palabras difíciles; se muestran todas"
+  "widgetNoStarredHint": "Aún no marcaste palabras difíciles; se muestran todas",
+  "widgetHideMeaningLabel": "Widget de inicio: ocultar el significado hasta tocarlo",
+  "widgetTapToReveal": "Toca para ver el significado",
+  "widgetStarFull": "La lista gratuita de palabras difíciles está llena. Abre la app para mejorar",
+  "widgetStreak": "Racha de {days} días",
+  "streakLabel": "Racha de días",
+  "unitDay": "días",
+  "widgetPromptTitle": "Pon palabras en tu pantalla de inicio",
+  "widgetPromptBody": "Aprende sin abrir la app: una palabra nueva cada 30 minutos, con pronunciación, anterior/siguiente y marcar difíciles con un toque.",
+  "widgetPromptAdd": "Añadir a inicio",
+  "widgetAddToHome": "Añadir widget de inicio"
 }

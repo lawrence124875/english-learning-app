@@ -320,5 +320,15 @@
   "onboardTrialBody": "Bạn thích vừa làm việc vừa nghe tiếng Anh chứ? Nâng cấp Premium để nghe trọn vẹn mọi nội dung.",
   "onboardTrialNotNow": "Không, cảm ơn",
   "widgetSpeakOnNextLabel": "Tiện ích màn hình chính: đọc khi bấm “Tiếp”",
-  "widgetNoStarredHint": "Chưa đánh dấu từ chưa quen, đang hiện tất cả từ"
+  "widgetNoStarredHint": "Chưa đánh dấu từ chưa quen, đang hiện tất cả từ",
+  "widgetHideMeaningLabel": "Tiện ích màn hình chính: ẩn nghĩa, chạm để hiện",
+  "widgetTapToReveal": "Chạm để xem nghĩa",
+  "widgetStarFull": "Danh sách từ chưa quen của bản miễn phí đã đầy. Mở ứng dụng để nâng cấp",
+  "widgetStreak": "Chuỗi {days} ngày",
+  "streakLabel": "Chuỗi ngày học",
+  "unitDay": "ngày",
+  "widgetPromptTitle": "Đặt từ vựng lên màn hình chính",
+  "widgetPromptBody": "Học từ mà không cần mở ứng dụng: 30 phút đổi một từ, có phát âm, trước/sau và đánh dấu từ chưa quen.",
+  "widgetPromptAdd": "Thêm vào màn hình chính",
+  "widgetAddToHome": "Thêm tiện ích màn hình chính"
 }

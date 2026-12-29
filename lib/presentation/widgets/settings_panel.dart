@@ -93,6 +93,26 @@ class SettingsPanel extends StatelessWidget {
               onChanged: (v) => appState
                   .updateSettings(settings.copyWith(widgetSpeakOnNext: v)),
             ),
+          if (WordWidgetService.supported)
+            SwitchListTile(
+              key: const Key('settings_widget_hide_meaning'),
+              title: Text(l.widgetHideMeaningLabel),
+              value: settings.widgetHideMeaning,
+              onChanged: (v) => appState
+                  .updateSettings(settings.copyWith(widgetHideMeaning: v)),
+            ),
+          if (WordWidgetService.supported)
+            FutureBuilder<bool>(
+              future: WordWidgetService.canRequestPin(),
+              builder: (context, snap) => snap.data == true
+                  ? ListTile(
+                      key: const Key('settings_widget_add'),
+                      leading: const Icon(Icons.widgets_outlined),
+                      title: Text(l.widgetAddToHome),
+                      onTap: WordWidgetService.requestPin,
+                    )
+                  : const SizedBox.shrink(),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(

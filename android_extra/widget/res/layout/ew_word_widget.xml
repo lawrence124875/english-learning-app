@@ -29,6 +29,14 @@
             android:textStyle="bold" />
 
         <ImageView
+            android:id="@+id/ew_star_word"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="@string/ew_widget_star"
+            android:padding="8dp"
+            android:src="@drawable/ew_ic_star_border" />
+
+        <ImageView
             android:id="@+id/ew_speak"
             android:layout_width="40dp"
             android:layout_height="40dp"
@@ -85,7 +93,7 @@
             android:layout_height="36dp"
             android:contentDescription="@string/ew_widget_mode"
             android:padding="7dp"
-            android:src="@drawable/ew_ic_star_border" />
+            android:src="@drawable/ew_ic_filter" />
 
         <TextView
             android:id="@+id/ew_hint"
@@ -102,6 +110,14 @@
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_weight="0.01" />
+
+        <ImageView
+            android:id="@+id/ew_prev"
+            android:layout_width="40dp"
+            android:layout_height="36dp"
+            android:contentDescription="@string/ew_widget_prev"
+            android:padding="6dp"
+            android:src="@drawable/ew_ic_prev" />
 
         <ImageView
             android:id="@+id/ew_next"

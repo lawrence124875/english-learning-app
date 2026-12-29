@@ -320,5 +320,15 @@
   "onboardTrialBody": "Podoba Ci się nauka angielskiego w tle, przy codziennych zajęciach? Przejdź na Premium i słuchaj wszystkich treści bez ograniczeń.",
   "onboardTrialNotNow": "Nie, dziękuję",
   "widgetSpeakOnNextLabel": "Widżet ekranu głównego: czytaj na głos po „Dalej”",
-  "widgetNoStarredHint": "Nie oznaczono jeszcze trudnych słów, pokazuję wszystkie"
+  "widgetNoStarredHint": "Nie oznaczono jeszcze trudnych słów, pokazuję wszystkie",
+  "widgetHideMeaningLabel": "Widżet ekranu głównego: ukryj tłumaczenie do dotknięcia",
+  "widgetTapToReveal": "Dotknij, aby zobaczyć tłumaczenie",
+  "widgetStarFull": "Darmowa lista trudnych słów jest pełna. Otwórz aplikację, aby przejść na Premium",
+  "widgetStreak": "Seria {days} dni",
+  "streakLabel": "Seria dni",
+  "unitDay": "dni",
+  "widgetPromptTitle": "Słowa na ekranie głównym",
+  "widgetPromptBody": "Ucz się bez otwierania aplikacji: nowe słowo co 30 minut, wymowa, poprzednie/następne i oznaczanie trudnych słów jednym dotknięciem.",
+  "widgetPromptAdd": "Dodaj do ekranu głównego",
+  "widgetAddToHome": "Dodaj widżet ekranu głównego"
 }

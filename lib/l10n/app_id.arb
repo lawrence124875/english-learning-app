@@ -320,5 +320,15 @@
   "onboardTrialBody": "Suka belajar bahasa Inggris sambil beraktivitas? Upgrade ke Premium untuk terus mendengarkan semua konten.",
   "onboardTrialNotNow": "Tidak sekarang",
   "widgetSpeakOnNextLabel": "Widget layar utama: bacakan saat menekan “Berikutnya”",
-  "widgetNoStarredHint": "Belum ada kata yang ditandai, menampilkan semua kata"
+  "widgetNoStarredHint": "Belum ada kata yang ditandai, menampilkan semua kata",
+  "widgetHideMeaningLabel": "Widget layar utama: sembunyikan arti, ketuk untuk melihat",
+  "widgetTapToReveal": "Ketuk untuk melihat arti",
+  "widgetStarFull": "Daftar kata sulit versi gratis sudah penuh. Buka aplikasi untuk upgrade",
+  "widgetStreak": "{days} hari berturut-turut",
+  "streakLabel": "Hari berturut-turut",
+  "unitDay": "hari",
+  "widgetPromptTitle": "Taruh kata di layar utama",
+  "widgetPromptBody": "Belajar tanpa membuka aplikasi: kata baru tiap 30 menit, dengan pelafalan, sebelumnya/berikutnya, dan tandai kata sulit.",
+  "widgetPromptAdd": "Tambahkan ke layar utama",
+  "widgetAddToHome": "Tambahkan widget layar utama"
 }

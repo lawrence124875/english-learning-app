@@ -87,6 +87,14 @@ class StatsScreen extends StatelessWidget {
                   unit: AppLocalizations.of(context)!.unitCount,
                 ),
               ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _StatCard(
+                  label: AppLocalizations.of(context)!.streakLabel,
+                  value: '${appState.stats.currentStreak()}',
+                  unit: AppLocalizations.of(context)!.unitDay,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 20),

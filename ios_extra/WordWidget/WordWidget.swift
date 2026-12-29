@@ -2,23 +2,35 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-/// v38 桌面小工具（iOS 私人版）：單字＋翻譯＋例句，每 30 分鐘換一個；
-/// 喇叭、下一個、★ 全部／只顯示不熟悉。資料由 App 寫入 App Group（word_widget_service.dart）。
+/// 桌面小工具（iOS 私人版）：單字＋翻譯＋例句，每 30 分鐘換一個。
+/// v38：喇叭、下一個、全部／只顯示不熟悉。v39：上一個、標 ★、先藏翻譯、連續天數。
+/// 資料由 App 寫入 App Group（word_widget_service.dart）。
 struct WordEntry: TimelineEntry {
   let date: Date
   let word: WordGroup.Word?
   let hint: String
   let starMode: Bool
+  let starred: Bool
+  let hidden: Bool
+  let revealText: String
+  let canPrev: Bool
 }
 
 struct WordProvider: TimelineProvider {
   func entry(_ date: Date) -> WordEntry {
-    let (w, hint) = WordGroup.word(at: date)
-    return WordEntry(date: date, word: w, hint: hint, starMode: WordGroup.starMode)
+    let w = WordGroup.current(date)
+    let (_, noStar) = WordGroup.words()
+    let msg = WordGroup.str("ew_msg")
+    let hint = !msg.isEmpty ? msg : (WordGroup.starMode && noStar ? WordGroup.str("ew_hint") : WordGroup.streakText(date))
+    let hidden = WordGroup.str("ew_hide") == "1" && WordGroup.str("ew_reveal") != (w?.w ?? "")
+    return WordEntry(date: date, word: w, hint: hint, starMode: WordGroup.starMode,
+                     starred: w.map { WordGroup.isStarred($0) } ?? false, hidden: hidden,
+                     revealText: WordGroup.str("ew_reveal_txt"), canPrev: WordGroup.hasHistory)
   }
 
   func placeholder(in context: Context) -> WordEntry {
-    WordEntry(date: Date(), word: .init(w: "cruise", m: "巡航", e: "", t: "", l: "en-US"), hint: "", starMode: false)
+    WordEntry(date: Date(), word: .init(w: "cruise", m: "巡航", e: "", t: "", l: "en-US"), hint: "", starMode: false,
+              starred: false, hidden: false, revealText: "", canPrev: false)
   }
 
   func getSnapshot(in context: Context, completion: @escaping (WordEntry) -> Void) {
@@ -49,22 +61,36 @@ struct WordWidgetView: View {
           .lineLimit(1).minimumScaleFactor(0.6)
         Spacer(minLength: 4)
         if #available(iOS 17.0, *) {
+          if entry.word?.key != nil {
+            Button(intent: ToggleStarIntent()) {
+              Image(systemName: entry.starred ? "star.fill" : "star").foregroundStyle(entry.starred ? starColor : .secondary)
+            }.buttonStyle(.plain)
+          }
           Button(intent: SpeakWordIntent()) { Image(systemName: "speaker.wave.2.fill").foregroundStyle(accent) }
             .buttonStyle(.plain)
         }
       }
       if let w = entry.word {
-        Text(w.m).font(.system(size: 15)).foregroundStyle(accent).lineLimit(2)
+        if entry.hidden {
+          if #available(iOS 17.0, *) {
+            Button(intent: RevealMeaningIntent()) {
+              Text(entry.revealText).font(.system(size: 14)).foregroundStyle(.secondary).lineLimit(1)
+            }.buttonStyle(.plain)
+          }
+        } else {
+          Text(w.m).font(.system(size: 15)).foregroundStyle(accent).lineLimit(2)
+        }
         if family != .systemSmall && !w.e.isEmpty {
           Text(w.e).font(.system(size: 13)).italic().lineLimit(2).padding(.top, 2)
-          if !w.t.isEmpty { Text(w.t).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(2) }
+          if !w.t.isEmpty && !entry.hidden { Text(w.t).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(2) }
         }
       }
       Spacer(minLength: 0)
       HStack {
         if #available(iOS 17.0, *) {
           Button(intent: ToggleWordModeIntent()) {
-            Image(systemName: entry.starMode ? "star.fill" : "star").foregroundStyle(entry.starMode ? starColor : .secondary)
+            Image(systemName: entry.starMode ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+              .foregroundStyle(entry.starMode ? starColor : .secondary)
           }.buttonStyle(.plain)
         }
         if !entry.hint.isEmpty && family != .systemSmall {
@@ -72,6 +98,11 @@ struct WordWidgetView: View {
         }
         Spacer()
         if #available(iOS 17.0, *) {
+          if entry.canPrev && family != .systemSmall {
+            Button(intent: PrevWordIntent()) { Image(systemName: "backward.end.fill").foregroundStyle(accent) }
+              .buttonStyle(.plain)
+            Spacer().frame(width: 14)
+          }
           Button(intent: NextWordIntent()) { Image(systemName: "forward.end.fill").foregroundStyle(accent) }
             .buttonStyle(.plain)
         }

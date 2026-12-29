@@ -5,4 +5,6 @@
     <string name="ew_widget_speak">發音</string>
     <string name="ew_widget_next">下一個</string>
     <string name="ew_widget_mode">全部單字／只顯示不熟悉</string>
+    <string name="ew_widget_prev">上一個</string>
+    <string name="ew_widget_star">標記不熟悉</string>
 </resources>

@@ -320,5 +320,15 @@
   "onboardTrialBody": "Başka işler yaparken İngilizce dinlemeyi sevdin mi? Premium'a geç, tüm içeriği sınırsız dinle.",
   "onboardTrialNotNow": "Hayır, teşekkürler",
   "widgetSpeakOnNextLabel": "Ana ekran widget'ı: “Sonraki”ye basınca sesli oku",
-  "widgetNoStarredHint": "Henüz zor kelime işaretlenmedi, tüm kelimeler gösteriliyor"
+  "widgetNoStarredHint": "Henüz zor kelime işaretlenmedi, tüm kelimeler gösteriliyor",
+  "widgetHideMeaningLabel": "Ana ekran widget’ı: anlamı dokununca göster",
+  "widgetTapToReveal": "Anlamı görmek için dokun",
+  "widgetStarFull": "Ücretsiz zor kelime listesi dolu. Yükseltmek için uygulamayı aç",
+  "widgetStreak": "{days} günlük seri",
+  "streakLabel": "Günlük seri",
+  "unitDay": "gün",
+  "widgetPromptTitle": "Kelimeleri ana ekrana koy",
+  "widgetPromptBody": "Uygulamayı açmadan öğren: her 30 dakikada yeni kelime, telaffuz, önceki/sonraki ve tek dokunuşla zor kelime işareti.",
+  "widgetPromptAdd": "Ana ekrana ekle",
+  "widgetAddToHome": "Ana ekran widget’ı ekle"
 }
