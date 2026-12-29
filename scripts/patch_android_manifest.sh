@@ -113,3 +113,6 @@ with open(path, "w", encoding="utf-8") as f:
 
 print("AndroidManifest.xml 修補完成")
 PYEOF
+
+# v38 桌面小工具
+bash "$(dirname "$0")/patch_android_widget.sh"

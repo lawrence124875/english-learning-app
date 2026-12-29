@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ew_bg">#F21C2420</color>
+    <color name="ew_word">#FFE8F0EB</color>
+    <color name="ew_accent">#FF8CC2A6</color>
+    <color name="ew_muted">#FF9AA9A1</color>
+    <color name="ew_star">#FFE0A458</color>
+</resources>

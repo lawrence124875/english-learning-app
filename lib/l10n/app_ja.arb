@@ -318,5 +318,7 @@
   "speakExampleFreeHint": "その単語を含む実用英語の例文を1つ再生（無料版は1日5文まで）",
   "speakExampleTranslationLabel": "例文の翻訳も読み上げる",
   "onboardTrialBody": "ながら聞きの英語学習、いかがでしたか？Premiumならすべての内容を続けて聞けます。",
-  "onboardTrialNotNow": "今はいいです"
+  "onboardTrialNotNow": "今はいいです",
+  "widgetSpeakOnNextLabel": "ホーム画面ウィジェット：「次へ」で読み上げ",
+  "widgetNoStarredHint": "苦手な単語がまだないため、すべての単語を表示中"
 }

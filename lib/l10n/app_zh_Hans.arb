@@ -318,5 +318,7 @@
   "speakExampleFreeHint": "读一句含这个词的实用英语例句（免费版每天 5 句）",
   "speakExampleTranslationLabel": "例句也朗读翻译",
   "onboardTrialBody": "喜欢这样边做事边听英文吗？升级 Premium，全部内容都能一路听下去。",
-  "onboardTrialNotNow": "先不用"
+  "onboardTrialNotNow": "先不用",
+  "widgetSpeakOnNextLabel": "桌面小组件：按“下一个”时朗读",
+  "widgetNoStarredHint": "还没有标记不熟悉的词，先显示全部单词"
 }

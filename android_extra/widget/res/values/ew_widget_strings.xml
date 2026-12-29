@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ew_widget_desc">Word, meaning and example; changes every 30 minutes</string>
+    <string name="ew_widget_open">Open the app to start</string>
+    <string name="ew_widget_speak">Pronounce</string>
+    <string name="ew_widget_next">Next</string>
+    <string name="ew_widget_mode">All words / unfamiliar only</string>
+</resources>

@@ -318,5 +318,7 @@
   "speakExampleFreeHint": "Plays a Practical English sentence with the word (free: 5 sentences a day)",
   "speakExampleTranslationLabel": "Also read the sentence translation",
   "onboardTrialBody": "Enjoying English in the background while you go about your day? Go Premium and keep listening to everything.",
-  "onboardTrialNotNow": "No thanks"
+  "onboardTrialNotNow": "No thanks",
+  "widgetSpeakOnNextLabel": "Home screen widget: read aloud on “Next”",
+  "widgetNoStarredHint": "No unfamiliar words marked yet, showing all words"
 }

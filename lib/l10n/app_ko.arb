@@ -318,5 +318,7 @@
   "speakExampleFreeHint": "그 단어가 들어간 실용 영어 예문을 읽어 줍니다(무료: 하루 5문장)",
   "speakExampleTranslationLabel": "예문 번역도 읽기",
   "onboardTrialBody": "일상 속에서 듣는 영어, 마음에 드셨나요? Premium으로 모든 콘텐츠를 계속 들어 보세요.",
-  "onboardTrialNotNow": "지금은 괜찮아요"
+  "onboardTrialNotNow": "지금은 괜찮아요",
+  "widgetSpeakOnNextLabel": "홈 화면 위젯: '다음'을 누르면 읽어 주기",
+  "widgetNoStarredHint": "표시한 어려운 단어가 없어 모든 단어를 보여 줍니다"
 }
