@@ -38,7 +38,7 @@ WordDataset _builtIn() => WordDataset(
       ],
     );
 
-/// 自訂教材 3 字：免費版解鎖 index 0。
+/// 自訂教材 3 字：v37 起免費不設限（句子 6 因含內建第 7 字仍鎖住）。
 WordDataset _custom() => WordDataset(
       id: 'custom_100',
       name: 'Mine',
@@ -70,7 +70,7 @@ final _coreJson = jsonEncode({
     _s('pe_core_000003', [_id(0), _id(5)], 'Sentence three.'),
     _s('pe_core_000004', [_id(6)], 'Sentence four.'),
     _s('pe_core_000005', ['custom_100/c0'], 'Sentence five.'),
-    _s('pe_core_000006', ['custom_100/c2'], 'Sentence six.'),
+    _s('pe_core_000006', ['custom_100/c2', _id(7)], 'Sentence six.'),
   ],
 });
 
@@ -358,7 +358,7 @@ void main() {
       final s = await enter(_app());
       expect(ids(s), isNot(contains('pe_core_000003'))); // w0 + w5
       expect(ids(s), isNot(contains('pe_core_000004'))); // w6
-      expect(ids(s), isNot(contains('pe_core_000006'))); // custom c2
+      expect(ids(s), isNot(contains('pe_core_000006'))); // 含內建第 7 字
       expect(s.lockedCount, 3);
     });
 
