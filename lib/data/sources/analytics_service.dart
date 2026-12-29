@@ -60,6 +60,10 @@ class AnalyticsService {
   /// 第一次按播放（只記一次，見 AppState.markFirstPlay）。
   static void firstPlay() => _log('first_play');
 
+  /// v40：搜尋／測驗／複習／睡眠定時的使用情況。
+  static void featureUse(String feature, [String detail = '']) =>
+      _log('feature_use', {'feature': feature, if (detail.isNotEmpty) 'detail': detail});
+
   /// 碰到免費版限制：words（免費範圍聽完）／starred（★ 滿 30）／pe（V2 每日 5 句）。
   static void hitFreeLimit(String type) =>
       _log('hit_free_limit', {'type': type});

@@ -650,5 +650,91 @@
   "onboardTrialBody": "喜歡這樣邊做事邊聽英文嗎？升級 Premium，全部內容都能一路聽下去。",
   "onboardTrialNotNow": "先不用",
   "widgetSpeakOnNextLabel": "桌面小工具：按「下一個」時朗讀",
-  "widgetNoStarredHint": "還沒有標記不熟悉的字，先顯示全部單字"
+  "widgetNoStarredHint": "還沒有標記不熟悉的字，先顯示全部單字",
+  "toolsSearch": "搜尋單字",
+  "sleepTimerTitle": "睡眠定時",
+  "sleepTimerOff": "關閉定時",
+  "sleepTimerHint": "時間到會自動停止播放，適合睡前聽。",
+  "sleepTimerMinutes": "{minutes} 分鐘",
+  "@sleepTimerMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepTimerActive": "{minutes} 分鐘後停止播放",
+  "@sleepTimerActive": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewTitle": "智慧複習",
+  "reviewIntro": "依記憶曲線安排：聽過和不熟悉的字，會在快忘記時再出現。",
+  "reviewNothing": "目前沒有要複習的字。先在首頁聽幾個單字，聽過的字會自動排進複習。",
+  "reviewShowAnswer": "顯示意思",
+  "reviewForgot": "忘了",
+  "reviewRemembered": "記得",
+  "reviewDone": "今天的複習完成了！",
+  "reviewNextIn": "{days} 天後再複習",
+  "@reviewNextIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewFreeLeft": "免費版今天還能複習 {left}／{total} 個",
+  "@reviewFreeLeft": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewLimitBody": "免費版每天可複習 {count} 個字，今天已用完。升級可無限複習。",
+  "@reviewLimitBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewAboutTitle": "為什麼要智慧複習？",
+  "reviewAbout1": "記憶會隨時間快速淡忘。Ebbinghaus（1885）首先用實驗畫出「遺忘曲線」；Murre 與 Dros（2015）重做這個實驗，也得到相似的曲線。",
+  "reviewAbout2": "把複習分散在不同時間，通常比集中一次反覆練習記得更久，這叫「間隔效應」。Cepeda 等人（2006）綜合分析 300 多個實驗，支持這個結論。",
+  "reviewAbout3": "本頁依此設計（類似 Leitner 卡片盒）：聽過的字和標為不熟悉的字會排進複習；記得就把下次延後（1、2、4、7、15、30 天…），忘了就明天再來。效果因人而異，持續複習最重要。",
+  "reviewAboutSources": "研究來源",
+  "quizTitle": "聽力測驗",
+  "quizIntro": "聽發音，選出正確的意思。共 10 題，答錯的字會自動加入「不熟悉」，並排進智慧複習。",
+  "quizIntroWord": "聽發音，選出正確的單字。共 10 題，答錯的字會自動加入「不熟悉」，並排進智慧複習。",
+  "quizStart": "開始",
+  "quizReplay": "再聽一次",
+  "quizCorrect": "答對了！",
+  "quizWrongStarred": "答錯了，已加入不熟悉。",
+  "quizWrongStarFull": "答錯了。不熟悉單字庫已滿 30 個，這個字沒有加入。",
+  "quizResult": "答對 {correct}／{total} 題",
+  "@quizResult": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizAgain": "再測一次",
+  "quizNext": "下一題",
+  "quizNotEnough": "可用的單字太少，先多解鎖一些單字再來。",
+  "searchHint": "輸入英文或中文",
+  "searchNoResult": "找不到符合的單字",
+  "searchLocked": "這個字不在免費範圍內，升級後才能播放與查看例句。",
+  "searchPlayFromHere": "從這個字開始播放",
+  "searchExamples": "例句"
 }
