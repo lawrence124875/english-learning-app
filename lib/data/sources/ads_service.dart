@@ -130,6 +130,10 @@ class AdsService {
   /// 任兩次「自動跳出」的全螢幕廣告之間的最短間隔。
   static const _minGapBetweenFullScreenAds = Duration(minutes: 3);
 
+  /// 插頁廣告（每輪播完）：兩則之間至少隔 15 分鐘（v37）。
+  /// v36 免費範圍改為 20 字起，一輪只要 2～3 分鐘，只靠 3 分鐘間隔會太頻繁。
+  static const _interstitialMinInterval = Duration(minutes: 15);
+
   /// 開啟應用程式廣告：每 1 小時最多一次。
   static const _appOpenMinInterval = Duration(hours: 1);
 
@@ -153,6 +157,7 @@ class AdsService {
   static bool _fullScreenAdShowing = false;
   static DateTime? _lastFullScreenAdAt;
   static DateTime? _lastAppOpenAdAt;
+  static DateTime? _lastInterstitialAt;
   static DateTime? _wentBackgroundAt;
   static bool _pendingInterstitial = false;
   static bool _skipNextAppOpen = false;
@@ -167,6 +172,12 @@ class AdsService {
     final last = _lastFullScreenAdAt;
     return last == null ||
         DateTime.now().difference(last) >= _minGapBetweenFullScreenAds;
+  }
+
+  static bool get _interstitialIntervalSatisfied {
+    final last = _lastInterstitialAt;
+    return last == null ||
+        DateTime.now().difference(last) >= _interstitialMinInterval;
   }
 
   static void _markShowing() {
@@ -269,6 +280,7 @@ class AdsService {
             onAdShowedFullScreenContent: (ad) => _markShowing(),
             onAdDismissedFullScreenContent: (ad) {
               _markDismissed();
+              _lastInterstitialAt = DateTime.now();
               ad.dispose();
               _interstitialAd = null;
               _preloadInterstitial(); // 提前準備好下一次要顯示的插頁廣告。
@@ -292,7 +304,7 @@ class AdsService {
   /// 回傳是否真的顯示了。還沒載入完成就靜默略過，不強迫等待。
   static bool _tryShowInterstitial() {
     if (!adsEnabled || !_inForeground || _fullScreenAdShowing) return false;
-    if (!_gapSatisfied) return false;
+    if (!_gapSatisfied || !_interstitialIntervalSatisfied) return false;
     final ad = _interstitialAd;
     if (ad == null) return false;
     _markShowing();
@@ -303,7 +315,7 @@ class AdsService {
   /// 一輪播完時呼叫。在前景就直接顯示；在背景（鎖屏收聽）就記下來，
   /// 等使用者回到 App 再顯示。待顯示最多只累積一則。
   static void onRoundComplete() {
-    if (!adsEnabled) return;
+    if (!adsEnabled || !_interstitialIntervalSatisfied) return;
     if (_inForeground) {
       _tryShowInterstitial();
     } else {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -106,7 +107,9 @@ class RemoteWordRepository implements WordRepository {
 
   @override
   Future<List<WordDataset>> loadAllDatasets() async {
-    await _trySyncFromCloud();
+    // v37：雲端同步改在背景做，不卡住啟動（沒網路時原本要等到 6 秒逾時）。
+    // 新內容在下次開啟 App 時生效。
+    unawaited(_trySyncFromCloud());
 
     // 只有雲端下載的內容版本「比 App 內建的更新」時才使用雲端快取。
     // 否則 App 更新後內建了新翻譯，卻被手機裡較舊的雲端快取蓋掉。
