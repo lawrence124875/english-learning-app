@@ -1,3 +1,4 @@
+import '../../data/sources/subscription_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
@@ -62,15 +63,21 @@ class _PaywallScreenState extends State<PaywallScreen> {
     final l = AppLocalizations.of(context)!;
     setState(() => _purchasing = true);
     final appState = context.read<AppState>();
-    final success = await appState.purchasePremiumPackage(package);
+    final outcome = await appState.purchasePremiumPackage(package);
     if (!mounted) return;
     setState(() => _purchasing = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-          content: Text(
-              success ? l.paywallPurchaseSuccess : l.paywallPurchaseFailed)),
-    );
-    if (success) Navigator.pop(context);
+    // v37：使用者自己取消不顯示「購買失敗」；付款處理中另外提示。
+    final message = switch (outcome) {
+      PurchaseOutcome.success => l.paywallPurchaseSuccess,
+      PurchaseOutcome.pending => l.paywallPurchasePending,
+      PurchaseOutcome.failed => l.paywallPurchaseFailed,
+      PurchaseOutcome.cancelled => null,
+    };
+    if (message != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
+    if (outcome == PurchaseOutcome.success) Navigator.pop(context);
   }
 
   Future<void> _restore() async {

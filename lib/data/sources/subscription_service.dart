@@ -1,5 +1,9 @@
 import 'dart:async';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:purchases_flutter/purchases_flutter.dart';
+
+/// 購買結果（v37）：使用者自己取消、付款處理中，和真正失敗要分開提示。
+enum PurchaseOutcome { success, cancelled, pending, failed }
 
 /// 訂閱付費狀態管理，包裝 RevenueCat SDK。
 /// entitlement 識別碼統一用 "premium"，之後在 RevenueCat 後台
@@ -13,6 +17,20 @@ class SubscriptionService {
     if (apiKey.isEmpty) return;
     await Purchases.setLogLevel(LogLevel.info);
     await Purchases.configure(PurchasesConfiguration(apiKey));
+    _configured = true;
+  }
+
+  static bool _configured = false;
+
+  /// 訂閱狀態變動（到期、續訂、啟動時逾時後才拿到結果）時通知（v37）。
+  /// 個人全解鎖版不監聽，永遠是 Premium。
+  static void listen(void Function(bool premium) onChange) {
+    if (_forcePremium || !_configured) return;
+    try {
+      Purchases.addCustomerInfoUpdateListener((info) {
+        onChange(info.entitlements.active.containsKey(_entitlementId));
+      });
+    } catch (_) {}
   }
 
   /// 個人專屬編譯開關：只有透過另外那支「個人版建置」workflow 手動
@@ -43,12 +61,28 @@ class SubscriptionService {
     }
   }
 
-  static Future<bool> purchase(Package package) async {
+  static Future<PurchaseOutcome> purchase(Package package) async {
     try {
       final result = await Purchases.purchasePackage(package);
-      return result.customerInfo.entitlements.active.containsKey(_entitlementId);
+      return result.customerInfo.entitlements.active.containsKey(_entitlementId)
+          ? PurchaseOutcome.success
+          : PurchaseOutcome.failed;
+    } on PlatformException catch (e) {
+      switch (PurchasesErrorHelper.getErrorCode(e)) {
+        case PurchasesErrorCode.purchaseCancelledError:
+          return PurchaseOutcome.cancelled;
+        case PurchasesErrorCode.paymentPendingError:
+          return PurchaseOutcome.pending;
+        case PurchasesErrorCode.productAlreadyPurchasedError:
+          // 已經買過（例如重裝 App）：直接還原。
+          return await restorePurchases()
+              ? PurchaseOutcome.success
+              : PurchaseOutcome.failed;
+        default:
+          return PurchaseOutcome.failed;
+      }
     } catch (_) {
-      return false;
+      return PurchaseOutcome.failed;
     }
   }
 

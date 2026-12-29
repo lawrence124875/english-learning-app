@@ -352,6 +352,8 @@ class AppState extends ChangeNotifier {
 
     isPremium = await SubscriptionService.isPremium();
     AdsService.adsEnabled = !isPremium;
+    // v37：訂閱到期／續訂，或啟動時逾時被當免費版，之後 RevenueCat 拿到結果都會更新。
+    SubscriptionService.listen(_onPremiumChanged);
     // 第十七版：免費版才走廣告同意（UMP）流程並初始化廣告；不等它完成。
     if (!isPremium) unawaited(AdsService.startConsentAndAds());
     AnalyticsService.setUserProperties(isPremium: isPremium);
@@ -391,9 +393,14 @@ class AppState extends ChangeNotifier {
       _starredSets[dataset.id] =
           await _progressRepository.loadStarred(dataset.id);
       final saved = await _progressRepository.loadProgress(dataset.id);
-      _playbackStates[dataset.id] = saved.playlist.isEmpty
-          ? _rebuildPlaylist(dataset, _starredSets[dataset.id]!)
-          : saved;
+      // 存檔的清單若含有目前不能聽的字（例如試用／訂閱已結束，清單還是整份），
+      // 或超出教材範圍，就依目前免費範圍重建（v37）。
+      final allowed = unlockedCount(dataset);
+      final valid = saved.playlist.isNotEmpty &&
+          saved.playlist.every((i) => i >= 0 && i < allowed);
+      _playbackStates[dataset.id] = valid
+          ? saved
+          : _rebuildPlaylist(dataset, _starredSets[dataset.id]!);
     }
 
     isLoading = false;
@@ -456,12 +463,13 @@ class AppState extends ChangeNotifier {
     return true;
   }
 
-  Future<bool> purchasePremiumPackage(dynamic package) async {
+  Future<PurchaseOutcome> purchasePremiumPackage(dynamic package) async {
     final packageId = _packageIdOf(package);
     AnalyticsService.purchaseStart(packageId);
     // Google Play 付款畫面會暫時離開 App，回來時不要跳開啟應用程式廣告。
     AdsService.skipNextAppOpenAd();
-    final success = await SubscriptionService.purchase(package);
+    final outcome = await SubscriptionService.purchase(package);
+    final success = outcome == PurchaseOutcome.success;
     if (success) {
       isPremium = true;
       AdsService.adsEnabled = false;
@@ -475,7 +483,30 @@ class AppState extends ChangeNotifier {
       }
       notifyListeners();
     }
-    return success;
+    return outcome;
+  }
+
+  void _onPremiumChanged(bool premium) {
+    if (premium == isPremium) return;
+    isPremium = premium;
+    AdsService.adsEnabled = !premium;
+    // 還在啟動中：清單稍後由 initialize() 依新狀態建立。
+    if (isLoading) return;
+    if (!premium) unawaited(AdsService.startConsentAndAds());
+    AnalyticsService.setUserProperties(isPremium: premium);
+    for (final dataset in datasets) {
+      final state = _playbackStates[dataset.id];
+      final allowed = unlockedCount(dataset);
+      // 升級：整份重建；到期：只重建含有不能聽的字的清單。
+      if (premium ||
+          state == null ||
+          state.playlist.any((i) => i >= allowed)) {
+        _playbackStates[dataset.id] =
+            _rebuildPlaylist(dataset, _starredSets[dataset.id] ?? {});
+      }
+    }
+    _updateNowPlaying();
+    notifyListeners();
   }
 
   static bool _hasFreeTrial(dynamic package) {
@@ -512,8 +543,10 @@ class AppState extends ChangeNotifier {
   /// 刪除一份自訂教材。如果使用者當下正切在這份教材上，會自動切回
   /// 第一份教材，避免畫面停留在一份已經不存在的教材上。
   Future<void> removeCustomDataset(String datasetId) async {
-    await _customDatasetRepository.delete(datasetId);
     final removingCurrent = currentDataset.id == datasetId;
+    // 正在播的教材被刪掉時先停止，不要自動接著播第一份教材（v37）。
+    if (removingCurrent && isPlaying) stopCruise();
+    await _customDatasetRepository.delete(datasetId);
     datasets.removeWhere((d) => d.id == datasetId);
     _starredSets.remove(datasetId);
     _playbackStates.remove(datasetId);
@@ -801,10 +834,11 @@ class AppState extends ChangeNotifier {
       var promptShown = false;
       if (!isPremium && !currentDatasetFullyUnlocked) {
         // 免費範圍整輪聽完、後面還有鎖住的字。
-        AnalyticsService.hitFreeLimit('words');
         // 每天第一次：請首頁跳出「看廣告 +20／免費試用」卡片，這一輪不放插頁廣告。
+        // hit_free_limit 也只在這時記（v37：20 字一輪，每輪都記會灌爆事件數）。
         promptShown = await _markFreeRangePromptToday();
         if (promptShown) {
+          AnalyticsService.hitFreeLimit('words');
           freeRangePromptTick++;
           notifyListeners();
         }
