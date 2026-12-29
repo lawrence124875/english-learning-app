@@ -9,10 +9,22 @@ import WidgetKit
 struct NextWordIntent: AppIntent {
   static var title: LocalizedStringResource = "Next word"
   func perform() async throws -> some IntentResult {
-    let d = WordGroup.defaults
-    d?.set(WordGroup.offset + 1, forKey: "ew_ofs")
+    WordGroup.defaults?.removeObject(forKey: "ew_msg")
+    WordGroup.next()
     WidgetCenter.shared.reloadAllTimelines()
-    if d?.string(forKey: "ew_autospeak") == "1" { await WordSpeaker.speakCurrent() }
+    if WordGroup.str("ew_autospeak") == "1" { await WordSpeaker.speakCurrent() }
+    return .result()
+  }
+}
+
+@available(iOS 17.0, *)
+struct PrevWordIntent: AppIntent {
+  static var title: LocalizedStringResource = "Previous word"
+  func perform() async throws -> some IntentResult {
+    WordGroup.defaults?.removeObject(forKey: "ew_msg")
+    WordGroup.prev()
+    WidgetCenter.shared.reloadAllTimelines()
+    if WordGroup.str("ew_autospeak") == "1" { await WordSpeaker.speakCurrent() }
     return .result()
   }
 }
@@ -22,8 +34,40 @@ struct ToggleWordModeIntent: AppIntent {
   static var title: LocalizedStringResource = "All / unfamiliar words"
   func perform() async throws -> some IntentResult {
     let d = WordGroup.defaults
+    WordGroup.track()
     d?.set(WordGroup.starMode ? "all" : "star", forKey: "ew_mode")
     d?.set(0, forKey: "ew_ofs")
+    d?.removeObject(forKey: "ew_pin")
+    d?.removeObject(forKey: "ew_fwd")
+    d?.removeObject(forKey: "ew_msg")
+    WordGroup.setOne("ew_cur", WordGroup.live(at: Date()))
+    WidgetCenter.shared.reloadAllTimelines()
+    return .result()
+  }
+}
+
+/// v39：把目前的字加入／移出「不熟悉」（App 下次開啟時寫回同一份紀錄）。
+@available(iOS 17.0, *)
+struct ToggleStarIntent: AppIntent {
+  static var title: LocalizedStringResource = "Mark as unfamiliar"
+  func perform() async throws -> some IntentResult {
+    WordGroup.track()
+    if WordGroup.toggleStar() {
+      WordGroup.defaults?.removeObject(forKey: "ew_msg")
+    } else {
+      WordGroup.defaults?.set(WordGroup.str("ew_star_full"), forKey: "ew_msg")
+    }
+    WidgetCenter.shared.reloadAllTimelines()
+    return .result()
+  }
+}
+
+/// v39：先藏翻譯時，點一下顯示。
+@available(iOS 17.0, *)
+struct RevealMeaningIntent: AppIntent {
+  static var title: LocalizedStringResource = "Show meaning"
+  func perform() async throws -> some IntentResult {
+    if let w = WordGroup.current(Date()) { WordGroup.defaults?.set(w.w, forKey: "ew_reveal") }
     WidgetCenter.shared.reloadAllTimelines()
     return .result()
   }
@@ -46,7 +90,7 @@ final class WordSpeaker: NSObject, AVSpeechSynthesizerDelegate {
   private var cont: CheckedContinuation<Void, Never>?
 
   static func speakCurrent() async {
-    guard let w = WordGroup.word(at: Date()).0, !w.w.isEmpty else { return }
+    guard let w = WordGroup.current(Date()), !w.w.isEmpty else { return }
     await shared.speak(w.w, lang: w.l)
   }
 

@@ -320,5 +320,15 @@
   "onboardTrialBody": "Vous aimez apprendre l'anglais en fond sonore au quotidien ? Passez à Premium pour écouter tout le contenu sans limite.",
   "onboardTrialNotNow": "Non merci",
   "widgetSpeakOnNextLabel": "Widget d’accueil : lire à voix haute sur « Suivant »",
-  "widgetNoStarredHint": "Aucun mot difficile marqué, tous les mots sont affichés"
+  "widgetNoStarredHint": "Aucun mot difficile marqué, tous les mots sont affichés",
+  "widgetHideMeaningLabel": "Widget d’accueil : masquer la traduction jusqu’au toucher",
+  "widgetTapToReveal": "Touchez pour voir la traduction",
+  "widgetStarFull": "La liste gratuite de mots difficiles est pleine. Ouvrez l’app pour passer à Premium",
+  "widgetStreak": "Série de {days} jours",
+  "streakLabel": "Série de jours",
+  "unitDay": "jours",
+  "widgetPromptTitle": "Des mots sur votre écran d’accueil",
+  "widgetPromptBody": "Apprenez sans ouvrir l’app : un nouveau mot toutes les 30 minutes, avec prononciation, précédent/suivant et marquage des mots difficiles.",
+  "widgetPromptAdd": "Ajouter à l’accueil",
+  "widgetAddToHome": "Ajouter le widget d’accueil"
 }

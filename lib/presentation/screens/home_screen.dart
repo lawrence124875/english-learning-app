@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../providers/app_state.dart';
+import '../widgets/widget_prompt_sheet.dart';
 import '../widgets/settings_panel.dart';
 import '../widgets/lc_lab_apps_section.dart';
 import '../widgets/unlock_banner.dart';
@@ -78,6 +79,8 @@ class HomeScreenState extends State<HomeScreen> {
         }
         if (AdsService.fullScreenAdShowing || appState.isPremium) return;
         if (appState.isPlaying) return;
+        // v39：這次開 App 已跳過小工具提示，試用提示延到下次。
+        if (WidgetPrompt.shownThisSession) return;
         if (!await OnboardTrialPrompt.take(isPremium: appState.isPremium)) {
           return;
         }
@@ -92,8 +95,12 @@ class HomeScreenState extends State<HomeScreen> {
   /// V2：What's New 要在功能介紹寫入 onboarding_seen_v1 之前判斷
   /// 是否為 V1 舊使用者（SPEC §11）。全新安裝只看功能介紹；
   /// V1 升級的使用者（已看過功能介紹）看一次 What's New。
-  Future<void> _showIntroductions() => WhatsNewScreen.showOnLaunch(context,
-      showOnboarding: () => OnboardingScreen.showIfFirstTime(context));
+  Future<void> _showIntroductions() async {
+    await WhatsNewScreen.showOnLaunch(context,
+        showOnboarding: () => OnboardingScreen.showIfFirstTime(context));
+    // v39：介紹關掉後引導加入桌面小工具（一生一次）。
+    if (mounted) await WidgetPrompt.maybeShow(context);
+  }
 
   /// 開啟 App 時檢查 Google Play 是否有新版本；一般更新下載完成後，
   /// 跳出提示讓使用者選擇何時重新啟動套用。

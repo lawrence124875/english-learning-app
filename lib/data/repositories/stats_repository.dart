@@ -6,7 +6,28 @@ class LearningStats {
   final int learnedToday;
   final int totalLearned;
 
-  const LearningStats({this.learnedToday = 0, this.totalLearned = 0});
+  /// v39 連續學習天數：最後一次學習日（yyyy-MM-dd）與當時累計的連續天數。
+  /// 「學習一天」＝當天 App 至少念完 1 個單字（[StatsRepository.markLearned]）。
+  final int streakDays;
+  final String? streakLast;
+
+  const LearningStats({
+    this.learnedToday = 0,
+    this.totalLearned = 0,
+    this.streakDays = 0,
+    this.streakLast,
+  });
+
+  /// 目前有效的連續天數：最後學習日是今天或昨天才算，否則已中斷＝0。
+  int currentStreak([DateTime? now]) {
+    final last = streakLast;
+    if (last == null || streakDays <= 0) return 0;
+    final n = now ?? DateTime.now();
+    final today = StatsRepository.dayKey(n);
+    final yesterday =
+        StatsRepository.dayKey(DateTime(n.year, n.month, n.day - 1));
+    return (last == today || last == yesterday) ? streakDays : 0;
+  }
 }
 
 /// 追蹤「已學習」的單字（定義：曾經被朗讀播放過的項目）。
@@ -17,6 +38,20 @@ class StatsRepository {
   static const _allLearnedKey = 'stats_all_learned_v1';
   static const _todayDateKey = 'stats_today_date_v1';
   static const _todayCountKey = 'stats_today_count_v1';
+  static const _streakDaysKey = 'stats_streak_days_v1';
+  static const _streakLastKey = 'stats_streak_last_v1';
+
+  /// yyyy-MM-dd（補零，小工具端用字串比對日期）。
+  static String dayKey(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  /// 記一天學習：同一天不重複加；昨天有學就 +1，否則從 1 重新算。
+  static (int, String) nextStreak(int days, String? last, DateTime now) {
+    final today = dayKey(now);
+    if (last == today && days > 0) return (days, today);
+    final yesterday = dayKey(DateTime(now.year, now.month, now.day - 1));
+    return (last == yesterday && days > 0 ? days + 1 : 1, today);
+  }
 
   Future<LearningStats> loadStats() async {
     final prefs = await SharedPreferences.getInstance();
@@ -26,7 +61,12 @@ class StatsRepository {
     final todayCount = (todayDate == todayKey)
         ? (prefs.getInt(_todayCountKey) ?? 0)
         : 0;
-    return LearningStats(learnedToday: todayCount, totalLearned: all.length);
+    return LearningStats(
+      learnedToday: todayCount,
+      totalLearned: all.length,
+      streakDays: prefs.getInt(_streakDaysKey) ?? 0,
+      streakLast: prefs.getString(_streakLastKey),
+    );
   }
 
   /// 取得單一教材已學習（曾被朗讀過）的項目數，用於各教材各自的進度顯示。
@@ -68,7 +108,17 @@ class StatsRepository {
     await prefs.setString(_todayDateKey, todayKey);
     await prefs.setInt(_todayCountKey, todayCount);
 
-    return LearningStats(learnedToday: todayCount, totalLearned: all.length);
+    final (days, last) = nextStreak(prefs.getInt(_streakDaysKey) ?? 0,
+        prefs.getString(_streakLastKey), DateTime.now());
+    await prefs.setInt(_streakDaysKey, days);
+    await prefs.setString(_streakLastKey, last);
+
+    return LearningStats(
+      learnedToday: todayCount,
+      totalLearned: all.length,
+      streakDays: days,
+      streakLast: last,
+    );
   }
 
   String _todayKey() {

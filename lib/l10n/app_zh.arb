@@ -650,5 +650,22 @@
   "onboardTrialBody": "喜歡這樣邊做事邊聽英文嗎？升級 Premium，全部內容都能一路聽下去。",
   "onboardTrialNotNow": "先不用",
   "widgetSpeakOnNextLabel": "桌面小工具：按「下一個」時朗讀",
-  "widgetNoStarredHint": "還沒有標記不熟悉的字，先顯示全部單字"
+  "widgetNoStarredHint": "還沒有標記不熟悉的字，先顯示全部單字",
+  "widgetHideMeaningLabel": "桌面小工具：先藏翻譯，點一下才顯示",
+  "widgetTapToReveal": "點一下顯示翻譯",
+  "widgetStarFull": "免費版的不熟悉單字已滿，打開 App 可升級",
+  "widgetStreak": "連續 {days} 天",
+  "@widgetStreak": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "streakLabel": "連續學習",
+  "unitDay": "天",
+  "widgetPromptTitle": "把單字放到桌面",
+  "widgetPromptBody": "不用打開 App 也能背單字：每 30 分鐘換一個，可以發音、上一個／下一個、直接標記不熟悉。",
+  "widgetPromptAdd": "加入桌面",
+  "widgetAddToHome": "加入桌面小工具"
 }
