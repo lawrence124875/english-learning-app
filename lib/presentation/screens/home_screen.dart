@@ -6,6 +6,7 @@ import '../widgets/widget_prompt_sheet.dart';
 import '../widgets/settings_panel.dart';
 import '../widgets/lc_lab_apps_section.dart';
 import '../widgets/unlock_banner.dart';
+import '../widgets/study_tools.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../widgets/fit_word_area.dart';
 import '../widgets/free_limit_sheet.dart';
@@ -173,6 +174,15 @@ class HomeScreenState extends State<HomeScreen> {
                     builder: (_) => const PracticalEnglishScreen()),
               ),
             ),
+          // v40：睡眠定時（啟用時月亮變實心）。
+          IconButton(
+            key: const Key('home_sleep_timer'),
+            tooltip: AppLocalizations.of(context)!.sleepTimerTitle,
+            icon: Icon(appState.sleepTimerEnd == null
+                ? Icons.bedtime_outlined
+                : Icons.bedtime),
+            onPressed: () => showSleepTimerSheet(context, appState),
+          ),
           IconButton(
             tooltip: AppLocalizations.of(context)!.statsTooltip,
             icon: const Icon(Icons.bar_chart),
@@ -322,7 +332,8 @@ class HomeScreenState extends State<HomeScreen> {
                   final showUnlock = !appState.isPremium &&
                       !appState.currentDatasetFullyUnlocked;
                   final others = 4 + 16 + 50 + 14 + 12 + 72 + (showUnlock ? 62 : 0) +
-                      (PracticalEnglishRelease.enabled ? 58 : 0);
+                      (PracticalEnglishRelease.enabled ? 58 : 0) +
+                      StudyToolsRow.height;
                   final cardHeight =
                       (constraints.maxHeight - others).clamp(360.0, 900.0);
                   return SingleChildScrollView(
@@ -337,6 +348,7 @@ class HomeScreenState extends State<HomeScreen> {
                           child: _WordCard(appState: appState),
                         ),
                         const SizedBox(height: 12),
+                        StudyToolsRow(appState: appState),
                         if (PracticalEnglishRelease.enabled)
                           const _PracticalEnglishEntry(),
                         const UnlockBanner(),

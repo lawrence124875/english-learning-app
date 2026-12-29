@@ -14,18 +14,24 @@ struct WordEntry: TimelineEntry {
   let hidden: Bool
   let revealText: String
   let canPrev: Bool
+  var reviewMode: Bool = false
 }
 
 struct WordProvider: TimelineProvider {
   func entry(_ date: Date) -> WordEntry {
     let w = WordGroup.current(date)
-    let (_, noStar) = WordGroup.words()
+    let (shown, noStar) = WordGroup.words()
     let msg = WordGroup.str("ew_msg")
-    let hint = !msg.isEmpty ? msg : (WordGroup.starMode && noStar ? WordGroup.str("ew_hint") : WordGroup.streakText(date))
+    let hint: String
+    if !msg.isEmpty { hint = msg }
+    else if WordGroup.starMode && noStar { hint = WordGroup.str("ew_hint") }
+    else if WordGroup.reviewMode { hint = noStar ? WordGroup.str("ew_review_none") : "\(WordGroup.str("ew_review_lbl")) · \(shown.count)" }
+    else { hint = WordGroup.streakText(date) }
     let hidden = WordGroup.str("ew_hide") == "1" && WordGroup.str("ew_reveal") != (w?.w ?? "")
     return WordEntry(date: date, word: w, hint: hint, starMode: WordGroup.starMode,
                      starred: w.map { WordGroup.isStarred($0) } ?? false, hidden: hidden,
-                     revealText: WordGroup.str("ew_reveal_txt"), canPrev: WordGroup.hasHistory)
+                     revealText: WordGroup.str("ew_reveal_txt"), canPrev: WordGroup.hasHistory,
+                     reviewMode: WordGroup.reviewMode)
   }
 
   func placeholder(in context: Context) -> WordEntry {
@@ -89,8 +95,9 @@ struct WordWidgetView: View {
       HStack {
         if #available(iOS 17.0, *) {
           Button(intent: ToggleWordModeIntent()) {
-            Image(systemName: entry.starMode ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
-              .foregroundStyle(entry.starMode ? starColor : .secondary)
+            Image(systemName: entry.reviewMode ? "arrow.triangle.2.circlepath.circle.fill"
+                  : (entry.starMode ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle"))
+              .foregroundStyle(entry.starMode || entry.reviewMode ? starColor : .secondary)
           }.buttonStyle(.plain)
         }
         if !entry.hint.isEmpty && family != .systemSmall {

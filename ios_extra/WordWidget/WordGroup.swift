@@ -80,6 +80,8 @@ enum WordGroup {
   }
 
   static var starMode: Bool { defaults?.string(forKey: "ew_mode") == "star" }
+  /// v40：智慧複習模式（全部 → 不熟悉 → 智慧複習）。
+  static var reviewMode: Bool { defaults?.string(forKey: "ew_mode") == "review" }
   static var offset: Int { defaults?.integer(forKey: "ew_ofs") ?? 0 }
   static func str(_ k: String) -> String { defaults?.string(forKey: k) ?? "" }
 
@@ -144,6 +146,10 @@ enum WordGroup {
   /// 第二個值＝只顯示不熟悉但還沒有 ★（改顯示全部）。
   static func words() -> ([Word], Bool) {
     let all = list("ew_all")
+    if reviewMode {
+      let rv = list("ew_review")
+      return rv.isEmpty ? (all, true) : (rv, false)
+    }
     if !starMode { return (all, false) }
     let base = baseSet(), pend = pending()
     var seen = Set<String>(), out: [Word] = []

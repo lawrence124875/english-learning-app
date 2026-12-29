@@ -9,6 +9,7 @@ import '../../domain/models/word_item.dart';
 import '../../domain/models/playback_settings.dart';
 import '../../domain/services/playlist_builder.dart';
 import '../../domain/services/free_tier.dart';
+import '../../domain/services/spaced_review.dart';
 import '../../data/repositories/word_repository.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../data/sources/onboard_trial_prompt.dart';
@@ -163,7 +164,8 @@ class AppState extends ChangeNotifier {
         '${starred.join(',')}|${BackgroundL10n.translationKey()}|'
         '${settings.speechRate}|${settings.widgetSpeakOnNext}|'
         '${settings.widgetHideMeaning}|$isPremium|$totalStarredCount|'
-        '$_widgetStarApplied|${stats.streakDays}|${stats.streakLast}';
+        '$_widgetStarApplied|${stats.streakDays}|${stats.streakLast}|'
+        '$reviewDueCount';
   }
 
   /// 全部單字取 60 個（免費範圍內隨機）、★ 最多 200 個，各附一句可看的例句。
@@ -204,6 +206,17 @@ class AppState extends ChangeNotifier {
 
       final allWords = [for (final i in all.take(60)) await entry(i)];
       final starWords = [for (final i in starred.take(200)) await entry(i)];
+      // v40：今天要智慧複習的字（只取目前教材、免費範圍內）。
+      var reviewIdx = <int>[];
+      try {
+        final plan = await buildReviewPlan();
+        final prefix = '${ds.id}:';
+        reviewIdx = [
+          for (final k in plan.keys)
+            if (k.startsWith(prefix)) int.tryParse(k.substring(prefix.length)) ?? -1
+        ].where((i) => i >= 0 && i < allowed).take(60).toList();
+      } catch (_) {}
+      final reviewWords = [for (final i in reviewIdx) await entry(i)];
       await WordWidgetService.save(
         all: allWords,
         starred: starWords,
@@ -223,6 +236,9 @@ class AppState extends ChangeNotifier {
         streakLast: stats.streakLast ?? '',
         // 小工具端把 987654321 換成天數。
         streakText: l10n.widgetStreak('987654321'),
+        review: reviewWords,
+        reviewLabel: l10n.reviewTitle,
+        noReviewHint: l10n.widgetReviewNone,
       );
       _widgetSig = sig;
     } finally {
@@ -570,6 +586,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     unawaited(applyWidgetStarOps());
     unawaited(_refreshReminders());
+    unawaited(refreshReviewDue());
     // 0.3.0：從提醒的「▶ 開始朗讀」按鈕開啟 App 時，直接開始巡航。
     if (_pendingStart || await NotificationService.launchedByStartAction()) {
       _pendingStart = false;
@@ -1144,7 +1161,8 @@ class AppState extends ChangeNotifier {
   }
 
   /// 目前教材這個字符合規則 A 的例句（主要詞優先；不計每日句數）。
-  Future<List<Sentence>> _accessibleExamples(WordItem word) async {
+  Future<List<Sentence>> _accessibleExamples(WordItem word,
+      {WordDataset? dataset}) async {
     if (!PracticalEnglishRelease.enabled) return const [];
     final repo = await (_exampleRepo ??= _loadExampleRepo());
     if (repo == null) return const [];
@@ -1156,7 +1174,7 @@ class AppState extends ChangeNotifier {
       _exampleIndexLength = datasets.length;
     }
     final access = SentenceAccess(_exampleIndex!, unlockedCount);
-    final ref = WordRef.of(currentDataset, word);
+    final ref = WordRef.of(dataset ?? currentDataset, word);
     final accessible =
         repo.sentencesForWord(ref).where(access.isAccessible).toList();
     final primary = accessible.where((s) => s.wordIds.contains(ref)).toList();
@@ -1298,8 +1316,213 @@ class AppState extends ChangeNotifier {
     }
   }
 
+
+  // ======== v40：搜尋單字、聽力測驗、智慧複習、睡眠定時 ========
+
+  /// 任一份教材的翻譯（規則同 [meaningOf]，但不限目前教材）。
+  String meaningIn(WordDataset ds, WordItem word) {
+    if (!ds.builtIn) return word.meaningFor(ds.primaryLocale);
+    final key = BackgroundL10n.translationKey();
+    if (key == 'en') return '';
+    if (!key.startsWith('zh') && !word.translations.containsKey(key)) return '';
+    return word.meaningFor(word.resolveLocale(key));
+  }
+
+  bool meaningIsRtlIn(WordDataset ds, WordItem word) => isRtlLanguage(
+      ds.builtIn ? BackgroundL10n.translationKey() : ds.primaryLocale);
+
+  /// 是否在免費範圍內（訂閱＝整份）。
+  bool isUnlocked(WordDataset ds, int index) => index < unlockedCount(ds);
+
+  WordDataset? datasetById(String id) {
+    for (final d in datasets) {
+      if (d.id == id) return d;
+    }
+    return null;
+  }
+
+  bool isStarredIn(String datasetId, int index) =>
+      _starredSets[datasetId]?.contains(index) ?? false;
+
+  /// 設定任一個字的 ★（搜尋、測驗、複習用）；免費版合計滿 30 個時不加入。
+  Future<StarToggleResult> setStar(String datasetId, int index, bool on) async {
+    final dataset = datasetById(datasetId);
+    if (dataset == null) return StarToggleResult.removed;
+    final starred = Set<int>.from(_starredSets[datasetId] ?? const <int>{});
+    if (on == starred.contains(index)) {
+      return on ? StarToggleResult.added : StarToggleResult.removed;
+    }
+    if (on) {
+      if (!canAddStar) {
+        AnalyticsService.hitFreeLimit('starred');
+        return StarToggleResult.limitReached;
+      }
+      starred.add(index);
+      AnalyticsService.starWord(datasetId);
+    } else {
+      starred.remove(index);
+    }
+    await replaceStarredFromPracticalEnglish(datasetId, starred);
+    return on ? StarToggleResult.added : StarToggleResult.removed;
+  }
+
+  /// 單獨念一個字（搜尋、測驗、複習）。會先停掉巡航與實用英文的朗讀。
+  /// [withMeaning]：接著念翻譯（有翻譯時）。
+  Future<void> speakItem(WordDataset ds, WordItem word,
+      {bool withMeaning = false}) async {
+    if (isPlaying) stopCruise();
+    final gen = ++_speakGen;
+    if (!playbackCoordinator.isCurrent(_v1Lease)) {
+      final lease = await playbackCoordinator.claim(PlaybackOwner.v1);
+      if (!playbackCoordinator.isCurrent(lease)) return;
+      _v1Lease = lease;
+    }
+    if (gen != _speakGen) return;
+    await _ttsService.stop();
+    if (gen != _speakGen) return;
+    _speechActive = true;
+    try {
+      await _ttsService.speak(word.word, languageCode: ds.wordLocale);
+      if (withMeaning && gen == _speakGen) {
+        final m = meaningIn(ds, word).replaceAll(RegExp(r'[〜～~…]'), ' ').trim();
+        if (m.isNotEmpty) {
+          await _ttsService.speak(m,
+              languageCode: ds.builtIn
+                  ? word.resolveLocale(BackgroundL10n.translationKey())
+                  : ds.primaryLocale);
+        }
+      }
+    } finally {
+      if (gen == _speakGen) {
+        _speechActive = false;
+        if (!isPlaying) _releaseV1Playback();
+      }
+    }
+  }
+
+  void stopSpeaking() {
+    _speakGen++;
+    _speechActive = false;
+    _ttsService.stop();
+    if (!isPlaying) _releaseV1Playback();
+  }
+
+  /// 搜尋結果的例句：照實用英文規則 A（不計每日 5 句，只顯示不朗讀）。
+  Future<List<Sentence>> examplesIn(WordDataset ds, WordItem word) =>
+      _accessibleExamples(word, dataset: ds);
+
+  /// 從這個字開始在首頁播放（切到該教材；字不在目前播放清單時從頭）。
+  Future<void> playFromWord(WordDataset ds, int index) async {
+    final di = datasets.indexWhere((d) => d.id == ds.id);
+    if (di < 0 || !isUnlocked(ds, index)) return;
+    if (di != currentDatasetIndex) switchDataset(di);
+    await jumpTo(index + 1);
+  }
+
+  // ---- 智慧複習 ----
+  final ReviewStore reviewStore = ReviewStore();
+  bool _reviewLoaded = false;
+
+  /// 首頁「今日複習」顯示的數字（-1＝還沒算）。
+  int reviewDueCount = -1;
+
+  bool _reviewAvailable(String key) {
+    final cut = key.lastIndexOf(':');
+    if (cut <= 0) return false;
+    final ds = datasetById(key.substring(0, cut));
+    final idx = int.tryParse(key.substring(cut + 1));
+    return ds != null && idx != null && idx < ds.items.length && isUnlocked(ds, idx);
+  }
+
+  Future<ReviewPlan> buildReviewPlan() async {
+    if (!_reviewLoaded) {
+      await reviewStore.load();
+      _reviewLoaded = true;
+    }
+    final starred = [
+      for (final e in _starredSets.entries)
+        for (final i in e.value) '${e.key}:$i',
+    ];
+    final plan = ReviewPlan.build(
+      cards: reviewStore.cards,
+      starred: starred,
+      learned: await reviewStore.learnedKeys(),
+      isAvailable: _reviewAvailable,
+      today: reviewStore.today(),
+      newAllowance: reviewStore.newAllowance,
+    );
+    if (reviewDueCount != plan.total) {
+      reviewDueCount = plan.total;
+      notifyListeners();
+    }
+    return plan;
+  }
+
+  Future<void> refreshReviewDue() async {
+    try {
+      await buildReviewPlan();
+    } catch (e) {
+      debugPrint('複習數量計算略過：$e');
+    }
+  }
+
+  Future<ReviewCard> gradeReview(String key, bool remembered,
+      {bool counted = true}) async {
+    final card = await reviewStore.grade(key, remembered, counted: counted);
+    AnalyticsService.featureUse('review', remembered ? 'remembered' : 'forgot');
+    return card;
+  }
+
+  int? get reviewRemainingToday => reviewStore.remainingToday(premium: isPremium);
+
+  /// 測驗答錯：加 ★（守免費 30 個上限）並排進明天的複習。
+  Future<StarToggleResult> markQuizWrong(WordDataset ds, int index) async {
+    try {
+      if (!_reviewLoaded) {
+        await reviewStore.load();
+        _reviewLoaded = true;
+      }
+      await reviewStore.markWeak('${ds.id}:$index');
+    } catch (e) {
+      debugPrint('複習紀錄略過：$e');
+    }
+    return setStar(ds.id, index, true);
+  }
+
+  // ---- 睡眠定時 ----
+  Timer? _sleepTimer;
+  DateTime? sleepTimerEnd;
+
+  /// [minutes] 為 null 或 0 ＝關閉。時間到停止單字巡航與實用英文播放。
+  void setSleepTimer(int? minutes) {
+    _sleepTimer?.cancel();
+    _sleepTimer = null;
+    if (minutes == null || minutes <= 0) {
+      sleepTimerEnd = null;
+    } else {
+      sleepTimerEnd = _now().add(Duration(minutes: minutes));
+      _sleepTimer = Timer(Duration(minutes: minutes), _onSleepTimer);
+      AnalyticsService.featureUse('sleep_timer', '$minutes');
+    }
+    notifyListeners();
+  }
+
+  Future<void> _onSleepTimer() async {
+    _sleepTimer = null;
+    sleepTimerEnd = null;
+    if (isPlaying) stopCruise();
+    // 實用英文在播時：V1 取得所有權會叫它停，再馬上放掉。
+    try {
+      final lease = await playbackCoordinator.claim(PlaybackOwner.v1);
+      playbackCoordinator.release(lease);
+    } catch (_) {}
+    await _ttsService.stop();
+    notifyListeners();
+  }
+
   @override
   void dispose() {
+    _sleepTimer?.cancel();
     NotificationService.startRequests.removeListener(_onStartRequest);
     _reminderDebounce?.cancel();
     _cruiseTimer?.cancel();

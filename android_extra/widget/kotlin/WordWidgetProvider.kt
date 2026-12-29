@@ -52,8 +52,13 @@ class WordWidgetProvider : AppWidgetProvider() {
                 if (p.getString("ew_autospeak", "0") == "1") speakCurrent(context, p)
             }
             WordWidget.ACTION_MODE -> {
-                val star = p.getString("ew_mode", "all") == "star"
-                p.edit().putString("ew_mode", if (star) "all" else "star").putInt("ew_ofs", 0)
+                // v40：全部 → 不熟悉 → 智慧複習 → 全部
+                val next = when (p.getString("ew_mode", "all")) {
+                    "all" -> "star"
+                    "star" -> "review"
+                    else -> "all"
+                }
+                p.edit().putString("ew_mode", next).putInt("ew_ofs", 0)
                     .remove("ew_pin").remove("ew_fwd").commit()
                 WordWidget.renderAll(context)
             }
@@ -185,8 +190,14 @@ object WordWidget {
 
     // ---- 目前的字、上一個／下一個 ----
     private fun words(p: SharedPreferences): Pair<List<JSONObject>, Boolean> {
-        val starMode = p.getString("ew_mode", "all") == "star"
+        val mode = p.getString("ew_mode", "all")
+        val starMode = mode == "star"
         val all = list(p, "ew_all")
+        if (mode == "review") {
+            val rv = list(p, "ew_review")
+            return if (rv.length() == 0) Pair((0 until all.length()).mapNotNull { all.optJSONObject(it) }, true)
+            else Pair((0 until rv.length()).mapNotNull { rv.optJSONObject(it) }, false)
+        }
         if (!starMode) return Pair((0 until all.length()).mapNotNull { all.optJSONObject(it) }, false)
         val base = baseSet(p)
         val pend = pending(p)
@@ -314,7 +325,9 @@ object WordWidget {
     }
 
     private fun render(context: Context, mgr: AppWidgetManager, id: Int, p: SharedPreferences, cur: JSONObject?) {
-        val starMode = p.getString("ew_mode", "all") == "star"
+        val mode = p.getString("ew_mode", "all")
+        val starMode = mode == "star"
+        val reviewMode = mode == "review"
         val views = RemoteViews(context.packageName, R.layout.ew_word_widget)
 
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
@@ -331,7 +344,14 @@ object WordWidget {
         views.setOnClickPendingIntent(R.id.ew_speak, broadcast(context, ACTION_SPEAK, 3))
         views.setOnClickPendingIntent(R.id.ew_prev, broadcast(context, ACTION_PREV, 4))
         views.setOnClickPendingIntent(R.id.ew_star_word, broadcast(context, ACTION_STAR, 5))
-        views.setImageViewResource(R.id.ew_mode, if (starMode) R.drawable.ew_ic_filter_on else R.drawable.ew_ic_filter)
+        views.setImageViewResource(
+            R.id.ew_mode,
+            when {
+                starMode -> R.drawable.ew_ic_filter_on
+                reviewMode -> R.drawable.ew_ic_review
+                else -> R.drawable.ew_ic_filter
+            },
+        )
 
         // 窄的尺寸只留「下一個」。
         val minW = try {
@@ -375,10 +395,13 @@ object WordWidget {
         setOptional(views, R.id.ew_example, cur.optString("e"))
 
         val msg = p.getString("ew_msg", "") ?: ""
-        val noStar = starMode && words(p).second
+        val (shown, fallback) = words(p)
+        val noStar = starMode && fallback
         val hint = when {
             msg.isNotEmpty() -> msg
             noStar -> p.getString("ew_hint", "") ?: ""
+            reviewMode && fallback -> p.getString("ew_review_none", "") ?: ""
+            reviewMode -> (p.getString("ew_review_lbl", "") ?: "") + " · " + shown.size
             else -> streakText(p)
         }
         setOptional(views, R.id.ew_hint, hint)

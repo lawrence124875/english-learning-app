@@ -17,6 +17,10 @@ class FreeTierRules {
   /// 不熟悉單字庫：所有教材合計上限。
   static const starredLimit = 30;
 
+  /// v40 智慧複習：免費版每天可複習幾個字（訂閱不限）。
+  /// 暫定值，待 Lawrence 確認（2026-12-29）。
+  static const reviewDailyFree = 10;
+
   /// V2 實用英文：每天最多幾句。
   static const peDailySentences = 5;
 }

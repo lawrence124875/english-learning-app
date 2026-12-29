@@ -35,7 +35,7 @@ struct ToggleWordModeIntent: AppIntent {
   func perform() async throws -> some IntentResult {
     let d = WordGroup.defaults
     WordGroup.track()
-    d?.set(WordGroup.starMode ? "all" : "star", forKey: "ew_mode")
+    d?.set(WordGroup.starMode ? "review" : (WordGroup.reviewMode ? "all" : "star"), forKey: "ew_mode")
     d?.set(0, forKey: "ew_ofs")
     d?.removeObject(forKey: "ew_pin")
     d?.removeObject(forKey: "ew_fwd")
