@@ -38,25 +38,25 @@
 
 <es-ES>
 ・Nuevo: repaso inteligente (según la curva del olvido), prueba de escucha, temporizador de sueño y búsqueda de palabras (en inglés o español)
-・Widget de inicio mejorado: anterior, marcar palabras difíciles, ocultar el significado hasta tocar (en ajustes) y racha de días y modo de repaso inteligente
+・Widget de inicio mejorado: anterior, marcar palabras difíciles, ocultar el significado hasta tocar (en ajustes), racha de días y modo de repaso inteligente
 ・Las estadísticas muestran tu racha
 </es-ES>
 
 <pt-BR>
 ・Novo: revisão inteligente (pela curva do esquecimento), teste de escuta, timer de sono e busca de palavras (em inglês ou português)
-・Widget da tela inicial melhorado: anterior, marcar palavras difíceis, ocultar o significado até tocar (nas configurações) e sequência de dias e modo de revisão inteligente
+・Widget da tela inicial melhorado: anterior, marcar palavras difíceis, ocultar o significado até tocar (nas configurações), sequência de dias e modo de revisão inteligente
 ・As estatísticas mostram sua sequência
 </pt-BR>
 
 <pt-PT>
 ・Novo: revisão inteligente (pela curva do esquecimento), teste de audição, temporizador de sono e pesquisa de palavras (em inglês ou português)
-・Widget do ecrã principal melhorado: anterior, marcar palavras difíceis, ocultar o significado até tocar (nas definições) e sequência de dias e modo de revisão inteligente
+・Widget do ecrã principal melhorado: anterior, marcar palavras difíceis, ocultar o significado até tocar (nas definições), sequência de dias e modo de revisão inteligente
 ・As estatísticas mostram a sua sequência
 </pt-PT>
 
 <th>
 ・ใหม่: ทบทวนอัจฉริยะ (ตามเส้นโค้งการลืม) แบบทดสอบการฟัง ตั้งเวลาปิด และค้นหาคำศัพท์ (อังกฤษหรือไทย)
-・ปรับปรุงวิดเจ็ตหน้าจอหลัก: ก่อนหน้า ทำเครื่องหมายคำที่ไม่คุ้น ซ่อนคำแปลแตะเพื่อดู (เปิดในการตั้งค่า) และจำนวนวันต่อเนื่อง และโหมดทบทวนอัจฉริยะ
+・ปรับปรุงวิดเจ็ตหน้าจอหลัก: ก่อนหน้า ทำเครื่องหมายคำที่ไม่คุ้น ซ่อนคำแปลแตะเพื่อดู (เปิดในการตั้งค่า) จำนวนวันต่อเนื่อง และโหมดทบทวนอัจฉริยะ
 ・หน้าสถิติแสดงจำนวนวันที่เรียนต่อเนื่อง
 </th>
 
@@ -68,36 +68,36 @@
 
 <en-US>
 ・New: Smart Review (based on the forgetting curve), listening quiz, sleep timer and word search (in English or your language)
-・Better home screen widget: previous, mark unfamiliar words, hide the meaning until tapped (in settings), and a day streak, plus a Smart Review mode
+・Better home screen widget: previous, mark unfamiliar words, hide the meaning until tapped (in settings), a day streak and a Smart Review mode
 ・Stats now show your day streak
 </en-US>
 
 <fr-FR>
 ・Nouveau : révision intelligente (selon la courbe de l’oubli), test d’écoute, minuterie de sommeil et recherche de mots (en anglais ou en français)
-・Widget d’accueil amélioré : précédent, marquer les mots difficiles, masquer la traduction jusqu’au toucher (réglages) et série de jours, et mode révision intelligente
+・Widget d’accueil amélioré : précédent, marquer les mots difficiles, masquer la traduction jusqu’au toucher (réglages), série de jours et mode révision intelligente
 ・Les statistiques affichent votre série
 </fr-FR>
 
 <it-IT>
 ・Novità: ripasso intelligente (in base alla curva dell’oblio), test di ascolto, timer di spegnimento e ricerca parole (in inglese o in italiano)
-・Widget della Home migliorato: precedente, segna parole difficili, nascondi la traduzione finché non tocchi (impostazioni) e serie di giorni e modalità ripasso intelligente
+・Widget della Home migliorato: precedente, segna parole difficili, nascondi la traduzione finché non tocchi (impostazioni), serie di giorni e modalità ripasso intelligente
 ・Le statistiche mostrano la tua serie
 </it-IT>
 
 <de-DE>
 ・Neu: smarte Wiederholung (nach der Vergessenskurve), Hörtest, Sleep-Timer und Wortsuche (auf Englisch oder Deutsch)
-・Besseres Startbildschirm-Widget: zurück, schwierige Wörter markieren, Bedeutung erst nach Tippen (Einstellungen) und Tage in Folge sowie Modus „Smarte Wiederholung“
+・Besseres Startbildschirm-Widget: zurück, schwierige Wörter markieren, Bedeutung erst nach Tippen (Einstellungen), Tage in Folge sowie Modus „Smarte Wiederholung“
 ・Statistik zeigt deine Serie
 </de-DE>
 
 <tr-TR>
 ・Yeni: Akıllı Tekrar (unutma eğrisine göre), dinleme testi, uyku zamanlayıcısı ve kelime arama (İngilizce veya Türkçe)
-・Ana ekran widget’ı geliştirildi: önceki, zor kelimeyi işaretle, anlamı dokununca göster (ayarlardan) ve günlük seri ve Akıllı Tekrar modu
+・Ana ekran widget’ı geliştirildi: önceki, zor kelimeyi işaretle, anlamı dokununca göster (ayarlardan), günlük seri ve Akıllı Tekrar modu
 ・İstatistiklerde günlük seri
 </tr-TR>
 
 <pl-PL>
 ・Nowość: inteligentne powtórki (wg krzywej zapominania), test ze słuchu, wyłącznik czasowy i wyszukiwanie słówek (po angielsku lub polsku)
-・Lepszy widżet ekranu głównego: poprzednie, oznaczanie trudnych słów, ukryte tłumaczenie do dotknięcia (w ustawieniach) i seria dni oraz tryb powtórek
+・Lepszy widżet ekranu głównego: poprzednie, oznaczanie trudnych słów, ukryte tłumaczenie do dotknięcia (w ustawieniach), seria dni oraz tryb powtórek
 ・Statystyki pokazują serię dni
 </pl-PL>
