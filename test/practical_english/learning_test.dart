@@ -343,8 +343,8 @@ void main() {
       expect(c.totalSentences, 6);
       expect(c.accessibleSentences, 3);
       expect(c.lockedSentences, 3);
-      // 有例句的字：w0 w1 w2 w5 w6 c0 c2
-      expect(c.wordsWithSentences, 7);
+      // 有例句的字：w0 w1 w2 w5 w6 w7 c0 c2
+      expect(c.wordsWithSentences, 8);
       expect(c.count(WordStatus.weak), 1);
       expect(c.count(WordStatus.mastered), 1);
       expect(c.count(WordStatus.unseen), 10);
