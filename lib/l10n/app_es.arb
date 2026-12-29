@@ -368,5 +368,6 @@
   "searchNoResult": "No se encontraron palabras",
   "searchLocked": "Esta palabra está fuera del rango gratuito. Mejora a Premium para reproducirla y ver ejemplos.",
   "searchPlayFromHere": "Reproducir desde esta palabra",
-  "searchExamples": "Ejemplos"
+  "searchExamples": "Ejemplos",
+  "widgetReviewNone": "Hoy no hay palabras para el repaso inteligente; se muestran todas"
 }

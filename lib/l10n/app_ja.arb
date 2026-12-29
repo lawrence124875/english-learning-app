@@ -368,5 +368,6 @@
   "searchNoResult": "該当する単語がありません",
   "searchLocked": "この単語は無料範囲外です。アップグレードすると再生や例文を見られます。",
   "searchPlayFromHere": "この単語から再生",
-  "searchExamples": "例文"
+  "searchExamples": "例文",
+  "widgetReviewNone": "今日はスマート復習する単語がないため、すべての単語を表示中"
 }

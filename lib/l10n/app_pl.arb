@@ -368,5 +368,6 @@
   "searchNoResult": "Nie znaleziono słówek",
   "searchLocked": "To słowo jest poza darmowym zakresem. Przejdź na Premium, aby go posłuchać i zobaczyć przykłady.",
   "searchPlayFromHere": "Odtwarzaj od tego słowa",
-  "searchExamples": "Przykłady"
+  "searchExamples": "Przykłady",
+  "widgetReviewNone": "Dziś brak słówek do powtórki — pokazuję wszystkie"
 }

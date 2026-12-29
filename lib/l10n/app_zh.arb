@@ -753,5 +753,6 @@
   "searchNoResult": "找不到符合的單字",
   "searchLocked": "這個字不在免費範圍內，升級後才能播放與查看例句。",
   "searchPlayFromHere": "從這個字開始播放",
-  "searchExamples": "例句"
+  "searchExamples": "例句",
+  "widgetReviewNone": "今天沒有要智慧複習的字，先顯示全部單字"
 }

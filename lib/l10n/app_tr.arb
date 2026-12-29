@@ -368,5 +368,6 @@
   "searchNoResult": "Eşleşen kelime yok",
   "searchLocked": "Bu kelime ücretsiz kapsamın dışında. Dinlemek ve örnek cümleleri görmek için Premium'a geç.",
   "searchPlayFromHere": "Bu kelimeden itibaren çal",
-  "searchExamples": "Örnek cümleler"
+  "searchExamples": "Örnek cümleler",
+  "widgetReviewNone": "Bugün Akıllı Tekrar için kelime yok; tüm kelimeler gösteriliyor"
 }

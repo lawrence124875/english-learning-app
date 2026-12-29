@@ -368,5 +368,6 @@
   "searchNoResult": "找不到符合的单词",
   "searchLocked": "这个词不在免费范围内，升级后才能播放和查看例句。",
   "searchPlayFromHere": "从这个词开始播放",
-  "searchExamples": "例句"
+  "searchExamples": "例句",
+  "widgetReviewNone": "今天没有要智能复习的词，先显示全部单词"
 }

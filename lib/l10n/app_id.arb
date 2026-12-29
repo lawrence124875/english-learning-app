@@ -368,5 +368,6 @@
   "searchNoResult": "Kata tidak ditemukan",
   "searchLocked": "Kata ini di luar jangkauan gratis. Upgrade untuk memutarnya dan melihat contoh kalimat.",
   "searchPlayFromHere": "Putar mulai dari kata ini",
-  "searchExamples": "Contoh kalimat"
+  "searchExamples": "Contoh kalimat",
+  "widgetReviewNone": "Hari ini tidak ada kata untuk Ulasan Cerdas; menampilkan semua kata"
 }

@@ -368,5 +368,6 @@
   "searchNoResult": "Không tìm thấy từ phù hợp",
   "searchLocked": "Từ này nằm ngoài phạm vi miễn phí. Nâng cấp để phát và xem câu ví dụ.",
   "searchPlayFromHere": "Phát từ từ này",
-  "searchExamples": "Câu ví dụ"
+  "searchExamples": "Câu ví dụ",
+  "widgetReviewNone": "Hôm nay không có từ cần ôn, đang hiện tất cả các từ"
 }

@@ -368,5 +368,6 @@
   "searchNoResult": "Aucun mot trouvé",
   "searchLocked": "Ce mot est en dehors de la partie gratuite. Passez à Premium pour l'écouter et voir des exemples.",
   "searchPlayFromHere": "Lire à partir de ce mot",
-  "searchExamples": "Exemples"
+  "searchExamples": "Exemples",
+  "widgetReviewNone": "Aucun mot à réviser aujourd'hui : affichage de tous les mots"
 }

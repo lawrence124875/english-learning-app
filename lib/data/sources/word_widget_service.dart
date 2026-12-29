@@ -118,6 +118,9 @@ class WordWidgetService {
     int streakDays = 0,
     String streakLast = '',
     String streakText = '',
+    List<WidgetWord> review = const [],
+    String reviewLabel = '',
+    String noReviewHint = '',
   }) async {
     if (!supported) return;
     try {
@@ -142,6 +145,11 @@ class WordWidgetService {
       await HomeWidget.saveWidgetData<String>('ew_streak', '$streakDays');
       await HomeWidget.saveWidgetData<String>('ew_streak_last', streakLast);
       await HomeWidget.saveWidgetData<String>('ew_streak_txt', streakText);
+      // v40：小工具「智慧複習」範圍（目前教材今天要複習的字）。
+      await HomeWidget.saveWidgetData<String>(
+          'ew_review', jsonEncode([for (final w in review) w.toJson()]));
+      await HomeWidget.saveWidgetData<String>('ew_review_lbl', reviewLabel);
+      await HomeWidget.saveWidgetData<String>('ew_review_none', noReviewHint);
       await HomeWidget.updateWidget(
           qualifiedAndroidName: androidName, iOSName: iOSName);
     } catch (e) {

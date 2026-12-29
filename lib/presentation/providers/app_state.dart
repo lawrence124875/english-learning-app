@@ -164,7 +164,8 @@ class AppState extends ChangeNotifier {
         '${starred.join(',')}|${BackgroundL10n.translationKey()}|'
         '${settings.speechRate}|${settings.widgetSpeakOnNext}|'
         '${settings.widgetHideMeaning}|$isPremium|$totalStarredCount|'
-        '$_widgetStarApplied|${stats.streakDays}|${stats.streakLast}';
+        '$_widgetStarApplied|${stats.streakDays}|${stats.streakLast}|'
+        '$reviewDueCount';
   }
 
   /// 全部單字取 60 個（免費範圍內隨機）、★ 最多 200 個，各附一句可看的例句。
@@ -205,6 +206,17 @@ class AppState extends ChangeNotifier {
 
       final allWords = [for (final i in all.take(60)) await entry(i)];
       final starWords = [for (final i in starred.take(200)) await entry(i)];
+      // v40：今天要智慧複習的字（只取目前教材、免費範圍內）。
+      var reviewIdx = <int>[];
+      try {
+        final plan = await buildReviewPlan();
+        final prefix = '${ds.id}:';
+        reviewIdx = [
+          for (final k in plan.keys)
+            if (k.startsWith(prefix)) int.tryParse(k.substring(prefix.length)) ?? -1
+        ].where((i) => i >= 0 && i < allowed).take(60).toList();
+      } catch (_) {}
+      final reviewWords = [for (final i in reviewIdx) await entry(i)];
       await WordWidgetService.save(
         all: allWords,
         starred: starWords,
@@ -224,6 +236,9 @@ class AppState extends ChangeNotifier {
         streakLast: stats.streakLast ?? '',
         // 小工具端把 987654321 換成天數。
         streakText: l10n.widgetStreak('987654321'),
+        review: reviewWords,
+        reviewLabel: l10n.reviewTitle,
+        noReviewHint: l10n.widgetReviewNone,
       );
       _widgetSig = sig;
     } finally {
