@@ -113,4 +113,15 @@ print("AppDelegate 已加入通知 delegate 與角標清除")
 PYEOF
 fi
 
+# 7) v38 桌面小工具（WidgetKit 擴充＋App Group；ios_extra/，比照奇門）
+cp ios_extra/Runner/* ios/Runner/
+cp ios_extra/WordWidget/WordGroup.swift ios_extra/WordWidget/WordIntents.swift ios/Runner/
+rm -rf ios/WordWidget && cp -R ios_extra/WordWidget ios/WordWidget
+ruby scripts/ios_add_widget.rb
+if ! grep -q 'AppGroupChannel.register' "$APPDELEGATE"; then
+  perl -0pi -e 's/^([ \t]*)(GeneratedPluginRegistrant\.register\(with: ([\w.]+)\))/$1$2\n$1AppGroupChannel.register($3.registrar(forPlugin: "EnglishAppGroup"))/m' "$APPDELEGATE"
+fi
+grep -q 'AppGroupChannel.register' "$APPDELEGATE" || { echo "::error::AppDelegate 找不到 GeneratedPluginRegistrant.register，小工具頻道未加入"; exit 1; }
+echo "已加入桌面小工具"
+
 echo "iOS 修補完成"

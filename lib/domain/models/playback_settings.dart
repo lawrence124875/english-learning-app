@@ -40,6 +40,7 @@ class PlaybackSettings {
   final AppearanceMode appearance; // 0.3.0：外觀（深色模式）
   final bool speakExample; // v29：單字念完接著念一句例句（預設關）
   final bool speakExampleTranslation; // v29：例句後念翻譯
+  final bool widgetSpeakOnNext; // v38：桌面小工具按「下一個」時朗讀（預設關）
 
   const PlaybackSettings({
     this.scopeMode = ScopeMode.allRandom,
@@ -55,6 +56,7 @@ class PlaybackSettings {
     this.appearance = AppearanceMode.system,
     this.speakExample = false,
     this.speakExampleTranslation = true,
+    this.widgetSpeakOnNext = false,
   });
 
   PlaybackSettings copyWith({
@@ -72,6 +74,7 @@ class PlaybackSettings {
     AppearanceMode? appearance,
     bool? speakExample,
     bool? speakExampleTranslation,
+    bool? widgetSpeakOnNext,
   }) {
     return PlaybackSettings(
       scopeMode: scopeMode ?? this.scopeMode,
@@ -90,6 +93,7 @@ class PlaybackSettings {
       speakExample: speakExample ?? this.speakExample,
       speakExampleTranslation:
           speakExampleTranslation ?? this.speakExampleTranslation,
+      widgetSpeakOnNext: widgetSpeakOnNext ?? this.widgetSpeakOnNext,
     );
   }
 
@@ -107,6 +111,7 @@ class PlaybackSettings {
         'appearance': appearance.index,
         'speakExample': speakExample,
         'speakExampleTranslation': speakExampleTranslation,
+        'widgetSpeakOnNext': widgetSpeakOnNext,
       };
 
   factory PlaybackSettings.fromJson(Map<String, dynamic> json) {
@@ -127,6 +132,7 @@ class PlaybackSettings {
       speakExample: json['speakExample'] as bool? ?? false,
       speakExampleTranslation:
           json['speakExampleTranslation'] as bool? ?? true,
+      widgetSpeakOnNext: json['widgetSpeakOnNext'] as bool? ?? false,
     );
   }
 

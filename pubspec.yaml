@@ -1,7 +1,7 @@
 name: english_learning_app
 description: "智慧聽覺巡航 - 四合一英語核心學習神器"
 publish_to: 'none'
-version: 0.5.6+37
+version: 0.5.7+38
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -32,6 +32,7 @@ dependencies:
   file_picker: ^8.1.4
   in_app_review: ^2.0.10 # App 內評分邀請（Play In-App Review；只有 Android）
   in_app_update: ^4.2.3
+  home_widget: ^0.7.0 # v38 桌面小工具（原生端在 android_extra/、ios_extra/）
   flutter_localizations:
     sdk: flutter
   intl: any

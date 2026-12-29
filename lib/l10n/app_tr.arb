@@ -318,5 +318,7 @@
   "speakExampleFreeHint": "Kelimeyi içeren bir Pratik İngilizce cümlesi okur (ücretsiz: günde 5 cümle)",
   "speakExampleTranslationLabel": "Cümlenin çevirisini de oku",
   "onboardTrialBody": "Başka işler yaparken İngilizce dinlemeyi sevdin mi? Premium'a geç, tüm içeriği sınırsız dinle.",
-  "onboardTrialNotNow": "Hayır, teşekkürler"
+  "onboardTrialNotNow": "Hayır, teşekkürler",
+  "widgetSpeakOnNextLabel": "Ana ekran widget'ı: “Sonraki”ye basınca sesli oku",
+  "widgetNoStarredHint": "Henüz zor kelime işaretlenmedi, tüm kelimeler gösteriliyor"
 }

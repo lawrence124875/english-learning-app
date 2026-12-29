@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../app_theme.dart';
 import 'lc_lab_apps_section.dart';
 import '../../practical_english/practical_english_release.dart';
+import '../../data/sources/word_widget_service.dart';
 
 /// 可收合的播放設定面板。
 /// 預設收合、記住上次展開狀態、收合時顯示目前設定摘要。
@@ -84,6 +85,14 @@ class SettingsPanel extends StatelessWidget {
             onChanged: (v) => appState
                 .updateSettings(settings.copyWith(showTranslation: v)),
           ),
+          if (WordWidgetService.supported)
+            SwitchListTile(
+              key: const Key('settings_widget_speak_on_next'),
+              title: Text(l.widgetSpeakOnNextLabel),
+              value: settings.widgetSpeakOnNext,
+              onChanged: (v) => appState
+                  .updateSettings(settings.copyWith(widgetSpeakOnNext: v)),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(

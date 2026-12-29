@@ -22,6 +22,7 @@ import '../../data/repositories/stats_repository.dart';
 import '../../data/sources/notification_service.dart';
 import '../../data/sources/background_l10n.dart';
 import '../../data/sources/cover_art.dart';
+import '../../data/sources/word_widget_service.dart';
 import '../../data/repositories/custom_dataset_repository.dart';
 import '../../practical_english/domain/services/playback_coordinator.dart';
 import '../../practical_english/data/sentence_repository.dart';
@@ -68,6 +69,76 @@ class AppState extends ChangeNotifier {
     // V2：Practical English 開始朗讀時停止 V1（SPEC §10）。
     playbackCoordinator.registerStopper(
         PlaybackOwner.v1, () async => stopCruise());
+    // v38：桌面小工具。資料（教材、免費範圍、★、語言、語速）有變才重寫。
+    if (WordWidgetService.supported) addListener(_scheduleWidgetSync);
+  }
+
+  // ---- v38：桌面小工具同步 ----
+  Timer? _widgetTimer;
+  String? _widgetSig;
+  bool _widgetSyncing = false;
+
+  void _scheduleWidgetSync() {
+    if (isLoading || datasets.isEmpty) return;
+    if (_widgetSignature() == _widgetSig) return;
+    _widgetTimer?.cancel();
+    _widgetTimer = Timer(const Duration(seconds: 2), _syncWidget);
+  }
+
+  String _widgetSignature() {
+    final ds = currentDataset;
+    final starred = currentStarred.toList()..sort();
+    return '${ds.id}|${ds.items.length}|${unlockedCount(ds)}|'
+        '${starred.join(',')}|${BackgroundL10n.translationKey()}|'
+        '${settings.speechRate}|${settings.widgetSpeakOnNext}';
+  }
+
+  /// 全部單字取 60 個（免費範圍內隨機）、★ 最多 200 個，各附一句可看的例句。
+  Future<void> _syncWidget() async {
+    if (_widgetSyncing) return;
+    _widgetSyncing = true;
+    try {
+      final sig = _widgetSignature();
+      final ds = currentDataset;
+      final allowed = unlockedCount(ds);
+      final rnd = Random();
+      final all = List<int>.generate(allowed, (i) => i)..shuffle(rnd);
+      final starred = currentStarred.where((i) => i < allowed).toList()
+        ..shuffle(rnd);
+      Future<WidgetWord> entry(int i) async {
+        final word = ds.items[i];
+        Sentence? s;
+        try {
+          final pool = await _accessibleExamples(word);
+          if (pool.isNotEmpty) s = pool[rnd.nextInt(pool.length)];
+        } catch (_) {}
+        return WidgetWord(
+          word: word.word,
+          meaning: meaningOf(word),
+          example: s?.sentenceText ?? '',
+          exampleTranslation: s
+                  ?.translationFor(BackgroundL10n.translationKey())
+                  ?.text ??
+              '',
+          wordLocale: ds.wordLocale,
+        );
+      }
+
+      final allWords = [for (final i in all.take(60)) await entry(i)];
+      final starWords = [for (final i in starred.take(200)) await entry(i)];
+      await WordWidgetService.save(
+        all: allWords,
+        starred: starWords,
+        speechRate: settings.speechRate,
+        speakOnNext: settings.widgetSpeakOnNext,
+        noStarredHint: BackgroundL10n.current().widgetNoStarredHint,
+      );
+      _widgetSig = sig;
+    } finally {
+      _widgetSyncing = false;
+    }
+    // 同步期間又有變動就再排一次。
+    _scheduleWidgetSync();
   }
 
   /// V1／V2 共用 TTS 的朗讀擁有者（SPEC §10）。V1 只在 [_speakCurrent]
@@ -972,8 +1043,17 @@ class AppState extends ChangeNotifier {
   @visibleForTesting
   Future<Sentence?> exampleSentenceFor(WordItem word) async {
     if (!PracticalEnglishRelease.enabled) return null;
+    final pool = await _accessibleExamples(word);
+    final usable = pool.where((s) => canUsePeSentence(s.id)).toList();
+    if (usable.isEmpty) return null;
+    return usable[_exampleRandom.nextInt(usable.length)];
+  }
+
+  /// 目前教材這個字符合規則 A 的例句（主要詞優先；不計每日句數）。
+  Future<List<Sentence>> _accessibleExamples(WordItem word) async {
+    if (!PracticalEnglishRelease.enabled) return const [];
     final repo = await (_exampleRepo ??= _loadExampleRepo());
-    if (repo == null) return null;
+    if (repo == null) return const [];
     if (_exampleIndex == null ||
         !identical(_exampleIndexSource, datasets) ||
         _exampleIndexLength != datasets.length) {
@@ -986,10 +1066,7 @@ class AppState extends ChangeNotifier {
     final accessible =
         repo.sentencesForWord(ref).where(access.isAccessible).toList();
     final primary = accessible.where((s) => s.wordIds.contains(ref)).toList();
-    final pool = primary.isNotEmpty ? primary : accessible;
-    final usable = pool.where((s) => canUsePeSentence(s.id)).toList();
-    if (usable.isEmpty) return null;
-    return usable[_exampleRandom.nextInt(usable.length)];
+    return primary.isNotEmpty ? primary : accessible;
   }
 
   String? _exampleWordId;
@@ -1132,6 +1209,7 @@ class AppState extends ChangeNotifier {
     NotificationService.startRequests.removeListener(_onStartRequest);
     _reminderDebounce?.cancel();
     _cruiseTimer?.cancel();
+    _widgetTimer?.cancel();
     super.dispose();
   }
 }

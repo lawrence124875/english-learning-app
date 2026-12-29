@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ew_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/ew_widget_bg"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="8dp"
+    android:paddingBottom="6dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/ew_word"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/ew_widget_open"
+            android:textColor="@color/ew_word"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/ew_speak"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="@string/ew_widget_speak"
+            android:padding="8dp"
+            android:src="@drawable/ew_ic_volume" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/ew_meaning"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="@color/ew_accent"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/ew_example"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="@color/ew_word"
+        android:textSize="13sp"
+        android:textStyle="italic"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/ew_trans"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="@color/ew_muted"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/ew_mode"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:contentDescription="@string/ew_widget_mode"
+            android:padding="7dp"
+            android:src="@drawable/ew_ic_star_border" />
+
+        <TextView
+            android:id="@+id/ew_hint"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/ew_muted"
+            android:textSize="11sp"
+            android:visibility="gone" />
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="0.01" />
+
+        <ImageView
+            android:id="@+id/ew_next"
+            android:layout_width="40dp"
+            android:layout_height="36dp"
+            android:contentDescription="@string/ew_widget_next"
+            android:padding="6dp"
+            android:src="@drawable/ew_ic_next" />
+    </LinearLayout>
+</LinearLayout>

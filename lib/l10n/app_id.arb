@@ -318,5 +318,7 @@
   "speakExampleFreeHint": "Memutar satu kalimat Bahasa Inggris Praktis yang memuat kata itu (gratis: 5 kalimat/hari)",
   "speakExampleTranslationLabel": "Bacakan juga terjemahan kalimat",
   "onboardTrialBody": "Suka belajar bahasa Inggris sambil beraktivitas? Upgrade ke Premium untuk terus mendengarkan semua konten.",
-  "onboardTrialNotNow": "Tidak sekarang"
+  "onboardTrialNotNow": "Tidak sekarang",
+  "widgetSpeakOnNextLabel": "Widget layar utama: bacakan saat menekan “Berikutnya”",
+  "widgetNoStarredHint": "Belum ada kata yang ditandai, menampilkan semua kata"
 }
