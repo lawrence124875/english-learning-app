@@ -1,7 +1,8 @@
 import 'dart:async';
-import 'dart:math' show Random;
+import 'dart:math' show Random, max;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show WidgetsBinding, AppLifecycleState;
+import 'package:flutter/widgets.dart'
+    show WidgetsBinding, AppLifecycleState, AppLifecycleListener;
 import 'package:purchases_flutter/purchases_flutter.dart' show Package;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../domain/models/word_item.dart';
@@ -71,7 +72,77 @@ class AppState extends ChangeNotifier {
     playbackCoordinator.registerStopper(
         PlaybackOwner.v1, () async => stopCruise());
     // v38：桌面小工具。資料（教材、免費範圍、★、語言、語速）有變才重寫。
-    if (WordWidgetService.supported) addListener(_scheduleWidgetSync);
+    if (WordWidgetService.supported) {
+      addListener(_scheduleWidgetSync);
+      // v39：回到 App 時套用小工具上按的 ★（同一份「不熟悉」紀錄）。
+      _lifecycle = AppLifecycleListener(onResume: () {
+        unawaited(applyWidgetStarOps());
+      });
+    }
+  }
+
+  AppLifecycleListener? _lifecycle;
+
+  // ---- v39：小工具上按 ★ ----
+  /// App 已套用到哪一筆（-1＝還沒從小工具資料讀過）。
+  int _widgetStarApplied = -1;
+  Future<void>? _applyingStarOps;
+
+  /// 讀小工具的 ★ 紀錄並寫回 App 的 ★（`starred_v1_<教材>`，與首頁按 ★ 同一份）。
+  /// App 是 ★ 紀錄唯一的寫入者：小工具只排隊、不直接改，所以不會覆蓋或遺失既有紀錄。
+  /// 免費版 ★ 合計 30 個的上限照樣檢查（超過的加入略過）。
+  Future<void> applyWidgetStarOps() {
+    if (!WordWidgetService.supported || isLoading || datasets.isEmpty) {
+      return Future.value();
+    }
+    return _applyingStarOps ??=
+        _applyWidgetStarOps().whenComplete(() => _applyingStarOps = null);
+  }
+
+  Future<void> _applyWidgetStarOps() async {
+    if (_widgetStarApplied < 0) {
+      _widgetStarApplied = await WordWidgetService.readStarApplied();
+    }
+    final ops = (await WordWidgetService.readStarOps())
+        .where((o) => o.seq > _widgetStarApplied)
+        .toList();
+    if (ops.isEmpty) return;
+    final changed = <String, Set<int>>{};
+    for (final op in ops) {
+      final ds = datasets.where((d) => d.id == op.datasetId);
+      if (ds.isNotEmpty && op.index >= 0 && op.index < ds.first.items.length) {
+        final set = changed[op.datasetId] ??=
+            Set<int>.from(_starredSets[op.datasetId] ?? const <int>{});
+        if (op.add) {
+          if (!set.contains(op.index)) {
+            final total = totalStarredCount +
+                changed.entries.fold<int>(
+                    0,
+                    (n, e) =>
+                        n + e.value.length - (_starredSets[e.key]?.length ?? 0));
+            if (isPremium || total < FreeTierRules.starredLimit) {
+              set.add(op.index);
+              AnalyticsService.starWord(op.datasetId);
+            }
+          }
+        } else {
+          set.remove(op.index);
+        }
+      }
+      _widgetStarApplied = max(_widgetStarApplied, op.seq);
+    }
+    for (final e in changed.entries) {
+      _starredSets[e.key] = e.value;
+      await _progressRepository.saveStarred(e.key, e.value);
+      final dataset = datasets.firstWhere((d) => d.id == e.key);
+      if (settings.scopeMode == ScopeMode.starredRandom ||
+          settings.scopeMode == ScopeMode.starredSequential) {
+        _playbackStates[dataset.id] = _rebuildPlaylist(dataset, e.value);
+        await _progressRepository.saveProgress(
+            dataset.id, _playbackStates[dataset.id]!);
+      }
+    }
+    notifyListeners();
   }
 
   // ---- v38：桌面小工具同步 ----
@@ -91,7 +162,9 @@ class AppState extends ChangeNotifier {
     final starred = currentStarred.toList()..sort();
     return '${ds.id}|${ds.items.length}|${unlockedCount(ds)}|'
         '${starred.join(',')}|${BackgroundL10n.translationKey()}|'
-        '${settings.speechRate}|${settings.widgetSpeakOnNext}';
+        '${settings.speechRate}|${settings.widgetSpeakOnNext}|'
+        '${settings.widgetHideMeaning}|$isPremium|$totalStarredCount|'
+        '$_widgetStarApplied|${stats.streakDays}|${stats.streakLast}';
   }
 
   /// 全部單字取 60 個（免費範圍內隨機）、★ 最多 200 個，各附一句可看的例句。
@@ -99,8 +172,11 @@ class AppState extends ChangeNotifier {
     if (_widgetSyncing) return;
     _widgetSyncing = true;
     try {
+      // 先套用小工具上按的 ★，再把最新的 ★ 寫回去。
+      await applyWidgetStarOps();
       final sig = _widgetSignature();
       final ds = currentDataset;
+      final l10n = BackgroundL10n.current();
       final allowed = unlockedCount(ds);
       final rnd = Random();
       final all = List<int>.generate(allowed, (i) => i)..shuffle(rnd);
@@ -122,6 +198,8 @@ class AppState extends ChangeNotifier {
                   ?.text ??
               '',
           wordLocale: ds.wordLocale,
+          datasetId: ds.id,
+          index: i,
         );
       }
 
@@ -132,7 +210,20 @@ class AppState extends ChangeNotifier {
         starred: starWords,
         speechRate: settings.speechRate,
         speakOnNext: settings.widgetSpeakOnNext,
-        noStarredHint: BackgroundL10n.current().widgetNoStarredHint,
+        noStarredHint: l10n.widgetNoStarredHint,
+        datasetId: ds.id,
+        starredIndexes: currentStarred.where((i) => i < allowed),
+        starRoom: isPremium
+            ? 1 << 30
+            : max(0, FreeTierRules.starredLimit - totalStarredCount),
+        starApplied: max(0, _widgetStarApplied),
+        starFullHint: l10n.widgetStarFull,
+        hideMeaning: settings.widgetHideMeaning,
+        revealHint: l10n.widgetTapToReveal,
+        streakDays: stats.streakDays,
+        streakLast: stats.streakLast ?? '',
+        // 小工具端把 987654321 換成天數。
+        streakText: l10n.widgetStreak('987654321'),
       );
       _widgetSig = sig;
     } finally {
@@ -478,6 +569,7 @@ class AppState extends ChangeNotifier {
     isLoading = false;
     _updateNowPlaying();
     notifyListeners();
+    unawaited(applyWidgetStarOps());
     unawaited(_refreshReminders());
     unawaited(refreshReviewDue());
     // 0.3.0：從提醒的「▶ 開始朗讀」按鈕開啟 App 時，直接開始巡航。
@@ -723,6 +815,8 @@ class AppState extends ChangeNotifier {
   /// 切換目前單字的 ★。免費版合計已滿 30 個時不加入，回傳
   /// [StarToggleResult.limitReached]（畫面顯示付費牆）。
   Future<StarToggleResult> toggleStarCurrent() async {
+    // v39：先套用小工具上按的 ★，App 這次的操作才是最後一個。
+    await applyWidgetStarOps();
     final dataset = currentDataset;
     final state = currentPlaybackState;
     if (state.playlist.isEmpty) return StarToggleResult.removed;
@@ -1418,6 +1512,7 @@ class AppState extends ChangeNotifier {
     _reminderDebounce?.cancel();
     _cruiseTimer?.cancel();
     _widgetTimer?.cancel();
+    _lifecycle?.dispose();
     super.dispose();
   }
 }
