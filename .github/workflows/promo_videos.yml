@@ -1,0 +1,97 @@
+name: 推廣影片
+
+# 與 App 建置無關，只能手動執行。程式、文案、素材、成品都在私人 repo english-app-builds（分支 promo-videos），
+# 執行時用 BUILDS_REPO_TOKEN 取檔，成品寫回該 repo 的 Release。
+# 本 repo 公開：不要用 upload-artifact／cache 存素材或影片；渲染輸出只寫進檔案，失敗時把紀錄傳回私人 repo。
+on:
+  workflow_dispatch:
+    inputs:
+      langs:
+        description: '語言，空白分隔'
+        required: true
+        default: 'zh_TW zh_CN en ja ko es pt id th vi ar fr it de tr pl'
+      only:
+        description: '空白＝全部；App 名（english iching qimen tarot 擇一）＝只做展示版；或影片代號，空白分隔'
+        required: false
+        default: ''
+      release:
+        description: '寫回哪個 Release（測試用 promo-test）'
+        required: true
+        default: promo-16langs
+
+permissions: {}
+
+concurrency: promo-videos
+
+env:
+  REPO: lawrence124875/english-app-builds
+  RELEASE: ${{ inputs.release }}
+  ONLY: ${{ inputs.only }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      langs: ${{ steps.l.outputs.langs }}
+    steps:
+      - id: l
+        env:
+          LANGS: ${{ inputs.langs }}
+        run: echo "langs=$(printf '%s\n' $LANGS | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+      - name: 確認私人 repo 的 Release
+        env:
+          GH_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
+        run: |
+          case "$RELEASE" in promo-*) ;; *) echo "::error::release 只能用 promo- 開頭"; exit 1;; esac
+          gh release view "$RELEASE" -R "$REPO" > /dev/null 2>&1 \
+            || gh release create "$RELEASE" -R "$REPO" --prerelease --target promo-videos --title "$RELEASE" --notes "推廣影片，每語一個 zip" > /dev/null
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: ${{ fromJson(needs.plan.outputs.langs) }}
+    env:
+      L: ${{ matrix.lang }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: lawrence124875/english-app-builds
+          ref: promo-videos
+          token: ${{ secrets.BUILDS_REPO_TOKEN }}
+          persist-credentials: false
+      - name: 安裝工具
+        timeout-minutes: 8
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-cjk libraqm0 > /dev/null
+          pip install -q pillow numpy qrcode fonttools sherpa-onnx opencc-python-reimplemented
+      - name: 渲染並寫回私人 repo
+        env:
+          GH_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
+        run: |
+          if bash promo-videos/ci_render.sh > "$RUNNER_TEMP/log-$L.txt" 2>&1; then echo "$L 完成"; exit 0; fi
+          gh release upload "$RELEASE" -R "$REPO" --clobber "$RUNNER_TEMP/log-$L.txt" > /dev/null 2>&1 || true
+          echo "::error::$L 失敗，紀錄在私人 repo 的 Release（log-$L.txt）"; exit 1
+
+  index:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: lawrence124875/english-app-builds
+          ref: promo-videos
+          token: ${{ secrets.BUILDS_REPO_TOKEN }}
+          persist-credentials: false
+          sparse-checkout: promo-videos
+      - name: 重建標題說明總表
+        env:
+          GH_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
+        run: |
+          if bash promo-videos/ci_index.sh > "$RUNNER_TEMP/log-index.txt" 2>&1; then echo 完成; exit 0; fi
+          gh release upload "$RELEASE" -R "$REPO" --clobber "$RUNNER_TEMP/log-index.txt" > /dev/null 2>&1 || true
+          echo "::error::總表失敗，紀錄在私人 repo 的 Release（log-index.txt）"; exit 1
