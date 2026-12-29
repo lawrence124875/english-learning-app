@@ -75,6 +75,7 @@
   "unlockAdLoading": "广告准备中…",
   "unlockWatchAd": "看广告 +20",
   "importIntro": "可以导入自己准备的单词、词组或常用例句（例如自己书上的内容），导入后会跟内置教材一样可以切换朗读。",
+  "importFreeLimitNote": "免费版可以听自己导入教材的前 1/3，升级 Premium 即可听全部内容。",
   "importFormatTitle": "导入格式（CSV，含表头）",
   "importSampleApple": "苹果",
   "importSampleGiveUp": "放弃",

@@ -75,6 +75,7 @@
   "unlockAdLoading": "Reklam yükleniyor…",
   "unlockWatchAd": "Reklam izle +20",
   "importIntro": "Kendi kelimelerini, kalıplarını veya örnek cümlelerini (ör. ders kitabından) içe aktar. İçe aktarıldıktan sonra yerleşik listeler gibi çalışırlar.",
+  "importFreeLimitNote": "Ücretsiz sürüm, içe aktardığın her listenin ilk üçte birini çalar. Tamamı için Premium'a geç.",
   "importFormatTitle": "İçe aktarma biçimi (başlık satırlı CSV)",
   "importSampleApple": "elma (meyve)",
   "importSampleGiveUp": "vazgeçmek",

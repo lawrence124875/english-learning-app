@@ -75,6 +75,7 @@
   "unlockAdLoading": "Carregando anúncio…",
   "unlockWatchAd": "Ver anúncio +20",
   "importIntro": "Você pode importar suas próprias palavras, expressões ou frases (por exemplo, do seu livro). Depois, elas tocam como os materiais incluídos.",
+  "importFreeLimitNote": "A versão gratuita reproduz o primeiro terço de cada lista importada. Assine o Premium para ouvir tudo.",
   "importFormatTitle": "Formato de importação (CSV com cabeçalho)",
   "importSampleApple": "maçã",
   "importSampleGiveUp": "desistir",

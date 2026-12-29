@@ -153,6 +153,7 @@
   "unlockAdLoading": "廣告準備中…",
   "unlockWatchAd": "看廣告 +20",
   "importIntro": "可以匯入自己準備的單字、片語或常用例句（例如自己書上的內容），匯入後會跟內建教材一樣可以切換朗讀。",
+  "importFreeLimitNote": "免費版可以聽自己匯入教材的前 1/3，升級 Premium 即可聽全部內容。",
   "importFormatTitle": "匯入格式（CSV，含表頭）",
   "importSampleApple": "蘋果",
   "importSampleGiveUp": "放棄",

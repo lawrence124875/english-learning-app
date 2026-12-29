@@ -75,6 +75,7 @@
   "unlockAdLoading": "広告を準備中…",
   "unlockWatchAd": "広告を見て +20",
   "importIntro": "ご自身で用意した単語・フレーズ・例文（手持ちの本の内容など）をインポートできます。インポート後は内蔵教材と同じように切り替えて読み上げられます。",
+  "importFreeLimitNote": "無料版では、取り込んだ教材の最初の3分の1を聞けます。Premiumならすべて聞けます。",
   "importFormatTitle": "インポート形式（CSV、ヘッダー行あり）",
   "importSampleApple": "りんご",
   "importSampleGiveUp": "諦める",

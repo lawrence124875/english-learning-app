@@ -206,9 +206,9 @@ class AppState extends ChangeNotifier {
   }
 
   /// 免費版使用者目前可以存取的項目數（超過這個範圍的單字不會出現在播放清單裡）。
-  /// Premium 使用者、使用者自己匯入的教材（v37 起不設限）永遠回傳整份教材的長度。
+  /// Premium 使用者永遠回傳整份教材的長度。
   int unlockedCount(WordDataset dataset) {
-    if (isPremium || !dataset.builtIn) return dataset.items.length;
+    if (isPremium) return dataset.items.length;
     return _adUnlocks
         .unlockedFor(dataset.id, dataset.items.length)
         .clamp(0, dataset.items.length);
@@ -217,7 +217,6 @@ class AppState extends ChangeNotifier {
   /// 目前教材還能不能看廣告多開 20 個（不限次，開到前 1/3 為止）。
   bool get canUnlockMoreWithAd =>
       !isPremium &&
-      currentDataset.builtIn &&
       _adUnlocks.canUnlockMore(currentDataset.id, currentDataset.items.length);
 
   /// 所有教材合計的 ★ 數（免費版上限 30）。

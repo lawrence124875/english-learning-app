@@ -75,6 +75,7 @@
   "unlockAdLoading": "Ładowanie reklamy…",
   "unlockWatchAd": "Obejrzyj reklamę +20",
   "importIntro": "Importuj własne słówka, wyrażenia lub przykładowe zdania (np. z podręcznika). Po imporcie działają tak samo jak wbudowane listy.",
+  "importFreeLimitNote": "Wersja darmowa odtwarza pierwszą jedną trzecią każdej zaimportowanej listy. Przejdź na Premium, aby słuchać całości.",
   "importFormatTitle": "Format importu (CSV z wierszem nagłówka)",
   "importSampleApple": "jabłko (owoc)",
   "importSampleGiveUp": "poddać się",

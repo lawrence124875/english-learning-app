@@ -38,7 +38,7 @@ WordDataset _builtIn() => WordDataset(
       ],
     );
 
-/// 自訂教材 3 字：v37 起免費不設限（句子 6 因含內建第 7 字仍鎖住）。
+/// 自訂教材 3 字：免費版解鎖 index 0。
 WordDataset _custom() => WordDataset(
       id: 'custom_100',
       name: 'Mine',
@@ -70,7 +70,7 @@ final _coreJson = jsonEncode({
     _s('pe_core_000003', [_id(0), _id(5)], 'Sentence three.'),
     _s('pe_core_000004', [_id(6)], 'Sentence four.'),
     _s('pe_core_000005', ['custom_100/c0'], 'Sentence five.'),
-    _s('pe_core_000006', ['custom_100/c2', _id(7)], 'Sentence six.'),
+    _s('pe_core_000006', ['custom_100/c2'], 'Sentence six.'),
   ],
 });
 
@@ -343,8 +343,8 @@ void main() {
       expect(c.totalSentences, 6);
       expect(c.accessibleSentences, 3);
       expect(c.lockedSentences, 3);
-      // 有例句的字：w0 w1 w2 w5 w6 w7 c0 c2
-      expect(c.wordsWithSentences, 8);
+      // 有例句的字：w0 w1 w2 w5 w6 c0 c2
+      expect(c.wordsWithSentences, 7);
       expect(c.count(WordStatus.weak), 1);
       expect(c.count(WordStatus.mastered), 1);
       expect(c.count(WordStatus.unseen), 10);
@@ -358,7 +358,7 @@ void main() {
       final s = await enter(_app());
       expect(ids(s), isNot(contains('pe_core_000003'))); // w0 + w5
       expect(ids(s), isNot(contains('pe_core_000004'))); // w6
-      expect(ids(s), isNot(contains('pe_core_000006'))); // 含內建第 7 字
+      expect(ids(s), isNot(contains('pe_core_000006'))); // custom c2
       expect(s.lockedCount, 3);
     });
 

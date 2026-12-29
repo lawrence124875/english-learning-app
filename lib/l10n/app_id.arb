@@ -75,6 +75,7 @@
   "unlockAdLoading": "Menyiapkan iklan…",
   "unlockWatchAd": "Tonton iklan +20",
   "importIntro": "Anda dapat mengimpor kosakata, frasa, atau contoh kalimat sendiri (misalnya dari buku Anda). Setelah diimpor, materi dapat dipilih dan dibacakan seperti materi bawaan.",
+  "importFreeLimitNote": "Versi gratis memutar sepertiga pertama dari setiap daftar yang kamu impor. Upgrade ke Premium untuk memutar semuanya.",
   "importFormatTitle": "Format impor (CSV, dengan baris judul)",
   "importSampleApple": "apel",
   "importSampleGiveUp": "menyerah",

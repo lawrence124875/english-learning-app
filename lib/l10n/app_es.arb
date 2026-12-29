@@ -75,6 +75,7 @@
   "unlockAdLoading": "Cargando anuncio…",
   "unlockWatchAd": "Ver anuncio +20",
   "importIntro": "Puedes importar tus propias palabras, frases o ejemplos (por ejemplo, de tu libro). Después se escuchan igual que los materiales incluidos.",
+  "importFreeLimitNote": "La versión gratuita reproduce el primer tercio de cada lista que importes. Hazte Premium para escucharla completa.",
   "importFormatTitle": "Formato de importación (CSV con encabezado)",
   "importSampleApple": "manzana",
   "importSampleGiveUp": "rendirse",

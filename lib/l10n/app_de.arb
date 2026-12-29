@@ -75,6 +75,7 @@
   "unlockAdLoading": "Werbung wird geladen…",
   "unlockWatchAd": "Werbung ansehen +20",
   "importIntro": "Importiere eigene Wörter, Wendungen oder Beispielsätze (zum Beispiel aus deinem Lehrbuch). Danach funktionieren sie genau wie die eingebauten Listen.",
+  "importFreeLimitNote": "Die Gratisversion spielt das erste Drittel jeder importierten Liste. Mit Premium hörst du alles.",
   "importFormatTitle": "Importformat (CSV mit Kopfzeile)",
   "importSampleApple": "Apfel (Frucht)",
   "importSampleGiveUp": "aufgeben",

@@ -280,6 +280,22 @@ class _ImportDatasetScreenState extends State<ImportDatasetScreen> {
             l.importIntro,
             style: const TextStyle(color: Colors.grey),
           ),
+          // v37：免費版匯入教材只能聽前 1/3，匯入前就講清楚。
+          if (!appState.isPremium) ...[
+            const SizedBox(height: 12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_outline,
+                    size: 18, color: Theme.of(context).colorScheme.primary),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(l.importFreeLimitNote,
+                      style: const TextStyle(fontSize: 13.5)),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 20),
           Card(
             child: Padding(

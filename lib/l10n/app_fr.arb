@@ -75,6 +75,7 @@
   "unlockAdLoading": "Chargement de la publicité…",
   "unlockWatchAd": "Voir une pub +20",
   "importIntro": "Importez vos propres mots, expressions ou phrases d'exemple (par exemple tirés de votre manuel). Une fois importés, ils fonctionnent comme les listes intégrées.",
+  "importFreeLimitNote": "La version gratuite lit le premier tiers de chaque liste importée. Passez à Premium pour tout écouter.",
   "importFormatTitle": "Format d'import (CSV avec une ligne d'en-tête)",
   "importSampleApple": "pomme (fruit)",
   "importSampleGiveUp": "abandonner",

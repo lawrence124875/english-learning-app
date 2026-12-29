@@ -75,6 +75,7 @@
   "unlockAdLoading": "Loading ad…",
   "unlockWatchAd": "Watch ad +20",
   "importIntro": "Import your own words, phrases or example sentences (for example from your textbook). Once imported, they work just like the built-in lists.",
+  "importFreeLimitNote": "The free version plays the first third of each list you import. Go Premium to play all of it.",
   "importFormatTitle": "Import format (CSV with a header row)",
   "importSampleApple": "apple (fruit)",
   "importSampleGiveUp": "to stop trying",
