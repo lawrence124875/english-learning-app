@@ -369,5 +369,6 @@
   "searchLocked": "Dieses Wort liegt außerhalb des Gratisbereichs. Mit Premium kannst du es abspielen und Beispielsätze sehen.",
   "searchPlayFromHere": "Ab diesem Wort abspielen",
   "searchExamples": "Beispielsätze",
-  "widgetReviewNone": "Heute nichts für die smarte Wiederholung – alle Wörter werden angezeigt"
+  "widgetReviewNone": "Heute nichts für die smarte Wiederholung – alle Wörter werden angezeigt",
+  "shareUsageLabel": "Anonyme Nutzungsstatistiken & Absturzberichte teilen"
 }

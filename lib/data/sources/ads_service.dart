@@ -55,18 +55,31 @@ class AdsService {
     }
   }
 
-  static Future<void> _gatherConsent() {
+  static Future<bool>? _consentInfo;
+
+  /// 向 UMP 更新「這個地區需不需要同意」；不顯示表單。每次啟動只問一次，
+  /// 廣告同意流程與統計（usage_consent.dart）共用結果。失敗回傳 false。
+  static Future<bool> updateConsentInfo() => _consentInfo ??= () {
+        final done = Completer<bool>();
+        ConsentInformation.instance.requestConsentInfoUpdate(
+          ConsentRequestParameters(),
+          () {
+            if (!done.isCompleted) done.complete(true);
+          },
+          (FormError e) {
+            if (!done.isCompleted) done.complete(false);
+          },
+        );
+        return done.future;
+      }();
+
+  static Future<void> _gatherConsent() async {
+    if (!await updateConsentInfo()) return;
     final done = Completer<void>();
-    ConsentInformation.instance.requestConsentInfoUpdate(
-      ConsentRequestParameters(),
-      () => ConsentForm.loadAndShowConsentFormIfRequired((FormError? e) async {
-        await _refreshPrivacyRequirement();
-        if (!done.isCompleted) done.complete();
-      }),
-      (FormError e) {
-        if (!done.isCompleted) done.complete();
-      },
-    );
+    ConsentForm.loadAndShowConsentFormIfRequired((FormError? e) async {
+      await _refreshPrivacyRequirement();
+      if (!done.isCompleted) done.complete();
+    });
     return done.future;
   }
 

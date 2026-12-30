@@ -1,4 +1,5 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'background_l10n.dart';
 
@@ -16,6 +17,18 @@ class AnalyticsService {
       return FirebaseAnalytics.instance;
     } catch (_) {
       return null;
+    }
+  }
+
+  /// 設定「分享匿名使用統計與當機報告」：關掉後 Analytics 與 Crashlytics 都停止蒐集。
+  /// 兩者的開關由 Firebase SDK 自己記在手機上，下次啟動仍有效，所以只在切換時呼叫。
+  static Future<void> setSharing(bool enabled) async {
+    try {
+      await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(enabled);
+      await FirebaseCrashlytics.instance
+          .setCrashlyticsCollectionEnabled(enabled && !kDebugMode);
+    } catch (e) {
+      debugPrint('切換使用統計略過：$e');
     }
   }
 

@@ -54,6 +54,18 @@ if admob_app_id:
     content = content.replace("</application>", admob_meta + "    </application>")
     print("已加入 AdMob App ID meta-data")
 
+# 統計與當機報告預設不蒐集：App 確認地區（或使用者同意）後才打開，見 usage_consent.dart。
+# 廣告用途的兩項同意在歐盟政策適用地區預設為拒絕（Google consent mode 的 eu_consent_policy）。
+for name, value in [
+    ("firebase_analytics_collection_enabled", "false"),
+    ("firebase_crashlytics_collection_enabled", "false"),
+    ("google_analytics_default_allow_ad_user_data", "eu_consent_policy"),
+    ("google_analytics_default_allow_ad_personalization_signals", "eu_consent_policy"),
+]:
+    content = content.replace("</application>",
+        f'        <meta-data android:name="{name}" android:value="{value}"/>\n    </application>')
+print("已加入 Firebase 蒐集預設值 meta-data")
+
 service_block = """
         <service
             android:name="com.ryanheise.audioservice.AudioService"

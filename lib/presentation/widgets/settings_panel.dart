@@ -5,6 +5,8 @@ import '../providers/app_state.dart';
 import '../../l10n/app_localizations.dart';
 import '../app_theme.dart';
 import 'lc_lab_apps_section.dart';
+import '../../data/sources/analytics_service.dart';
+import '../../data/sources/usage_consent.dart';
 import '../../practical_english/practical_english_release.dart';
 import '../../data/sources/word_widget_service.dart';
 
@@ -181,6 +183,19 @@ class SettingsPanel extends StatelessWidget {
               selected: {settings.appearance},
               onSelectionChanged: (v) => appState
                   .updateSettings(settings.copyWith(appearance: v.first)),
+            ),
+          ),
+          // 歐洲等地區預設關，打開才算同意；其他地區預設開。
+          ValueListenableBuilder<bool>(
+            valueListenable: UsageConsent.regionDefault,
+            builder: (context, regionDefault, _) => SwitchListTile(
+              key: const Key('settings_share_usage'),
+              title: Text(l.shareUsageLabel),
+              value: settings.shareUsage ?? regionDefault,
+              onChanged: (v) {
+                appState.updateSettings(settings.copyWith(shareUsage: v));
+                AnalyticsService.setSharing(v);
+              },
             ),
           ),
           const LcLabAppsSection(),
