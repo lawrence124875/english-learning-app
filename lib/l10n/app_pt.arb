@@ -370,5 +370,18 @@
   "searchPlayFromHere": "Tocar a partir desta palavra",
   "searchExamples": "Exemplos",
   "widgetReviewNone": "Nada para a revisão inteligente hoje; mostrando todas as palavras",
-  "shareUsageLabel": "Compartilhar estatísticas de uso anônimas e relatórios de falhas"
+  "shareUsageLabel": "Compartilhar estatísticas de uso anônimas e relatórios de falhas",
+  "backupMenu": "Backup e restauração",
+  "backupExport": "Exportar registros de estudo",
+  "backupExportHint": "Salve em um arquivo para importar após reinstalar ou em um celular novo",
+  "backupRestore": "Restaurar do arquivo de backup",
+  "backupRestoreHint": "Só adiciona o que falta; nada neste celular é substituído",
+  "backupSubject": "Backup de vocabulário em inglês",
+  "backupEmpty": "Ainda não há registros para fazer backup",
+  "backupExportDone": "O backup contém:\nPalavras difíceis: {starred}\nPalavras ouvidas: {learned}\nRevisão inteligente: {review}\nListas próprias: {custom}\n\nConfirme que o arquivo foi salvo na nuvem ou enviado para você.",
+  "backupRestoreDone": "Adicionado:\nPalavras difíceis: {starred}\nPalavras ouvidas: {learned}\nRevisão inteligente: {review}\nListas próprias: {custom}",
+  "backupRestoreStarLimited": "A versão gratuita guarda até 30 palavras difíceis; outras {count} não foram adicionadas (assine e restaure de novo para adicioná-las).",
+  "backupRestoreSkipped": "{count} itens não estão nesta lista de palavras e foram ignorados.",
+  "backupRestoreBadFile": "Este não é um arquivo de backup deste app. Escolha um arquivo que comece com \"english_cruise_backup_\".",
+  "backupFailed": "Algo deu errado. Tente de novo."
 }

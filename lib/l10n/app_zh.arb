@@ -755,5 +755,64 @@
   "searchPlayFromHere": "從這個字開始播放",
   "searchExamples": "例句",
   "widgetReviewNone": "今天沒有要智慧複習的字，先顯示全部單字",
-  "shareUsageLabel": "分享匿名使用統計與當機報告"
+  "shareUsageLabel": "分享匿名使用統計與當機報告",
+  "backupMenu": "備份與還原",
+  "backupExport": "匯出學習紀錄",
+  "backupExportHint": "存成檔案，換手機或重新安裝後可匯入",
+  "backupRestore": "從備份檔還原",
+  "backupRestoreHint": "只補上沒有的紀錄，不會蓋掉這支手機上的",
+  "backupSubject": "智慧聽覺巡航 學習紀錄備份",
+  "backupEmpty": "還沒有可以備份的紀錄",
+  "backupExportDone": "備份檔包含：\n不熟悉 {starred} 個\n聽過的字 {learned} 個\n智慧複習 {review} 個\n自訂教材 {custom} 份\n\n請確認檔案已存到雲端硬碟或傳給自己。",
+  "@backupExportDone": {
+    "placeholders": {
+      "starred": {
+        "type": "int"
+      },
+      "learned": {
+        "type": "int"
+      },
+      "review": {
+        "type": "int"
+      },
+      "custom": {
+        "type": "int"
+      }
+    }
+  },
+  "backupRestoreDone": "已補上：\n不熟悉 {starred} 個\n聽過的字 {learned} 個\n智慧複習 {review} 個\n自訂教材 {custom} 份",
+  "@backupRestoreDone": {
+    "placeholders": {
+      "starred": {
+        "type": "int"
+      },
+      "learned": {
+        "type": "int"
+      },
+      "review": {
+        "type": "int"
+      },
+      "custom": {
+        "type": "int"
+      }
+    }
+  },
+  "backupRestoreStarLimited": "免費版不熟悉最多 30 個，另有 {count} 個沒有加入（訂閱後再還原一次即可補上）。",
+  "@backupRestoreStarLimited": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupRestoreSkipped": "{count} 筆在這版詞表找不到，已略過。",
+  "@backupRestoreSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupRestoreBadFile": "這不是本 App 的備份檔，請選擇「english_cruise_backup_」開頭的檔案。",
+  "backupFailed": "處理失敗，請再試一次。"
 }

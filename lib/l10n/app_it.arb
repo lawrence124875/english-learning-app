@@ -370,5 +370,18 @@
   "searchPlayFromHere": "Riproduci da questa parola",
   "searchExamples": "Esempi",
   "widgetReviewNone": "Oggi niente da ripassare: vengono mostrate tutte le parole",
-  "shareUsageLabel": "Condividi statistiche d'uso anonime e rapporti sugli arresti anomali"
+  "shareUsageLabel": "Condividi statistiche d'uso anonime e rapporti sugli arresti anomali",
+  "backupMenu": "Backup e ripristino",
+  "backupExport": "Esporta i dati di studio",
+  "backupExportHint": "Salvali in un file da importare dopo una reinstallazione o su un nuovo telefono",
+  "backupRestore": "Ripristina da backup",
+  "backupRestoreHint": "Aggiunge solo ciò che manca; nulla su questo telefono viene sovrascritto",
+  "backupSubject": "Backup del vocabolario inglese",
+  "backupEmpty": "Non ci sono ancora dati da salvare",
+  "backupExportDone": "Il backup contiene:\nParole difficili: {starred}\nParole ascoltate: {learned}\nRipasso intelligente: {review}\nListe personali: {custom}\n\nAssicurati di aver salvato il file nel cloud o di averlo inviato a te stesso.",
+  "backupRestoreDone": "Aggiunto:\nParole difficili: {starred}\nParole ascoltate: {learned}\nRipasso intelligente: {review}\nListe personali: {custom}",
+  "backupRestoreStarLimited": "La versione gratuita conserva fino a 30 parole difficili; altre {count} non sono state aggiunte (abbonati e ripristina di nuovo per aggiungerle).",
+  "backupRestoreSkipped": "{count} elementi non sono in questo elenco e sono stati saltati.",
+  "backupRestoreBadFile": "Questo non è un backup di questa app. Scegli un file che inizia con \"english_cruise_backup_\".",
+  "backupFailed": "Si è verificato un errore. Riprova."
 }

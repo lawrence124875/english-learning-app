@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../providers/app_state.dart';
 import '../widgets/widget_prompt_sheet.dart';
+import '../widgets/backup_sheet.dart';
 import '../widgets/settings_panel.dart';
 import '../widgets/lc_lab_apps_section.dart';
 import '../widgets/unlock_banner.dart';
@@ -227,6 +228,8 @@ class HomeScreenState extends State<HomeScreen> {
               } else if (value == 'lcLabApps') {
                 Navigator.push(context,
                     MaterialPageRoute(builder: (_) => const LcLabAppsScreen()));
+              } else if (value == 'backup') {
+                showBackupSheet(context, appState);
               } else if (value == 'import') {
                 Navigator.push(context,
                     MaterialPageRoute(builder: (_) => const ImportDatasetScreen()));
@@ -277,6 +280,13 @@ class HomeScreenState extends State<HomeScreen> {
                 child: ListTile(
                   leading: const Icon(Icons.upload_file),
                   title: Text(AppLocalizations.of(context)!.menuImport),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'backup',
+                child: ListTile(
+                  leading: const Icon(Icons.settings_backup_restore),
+                  title: Text(AppLocalizations.of(context)!.backupMenu),
                 ),
               ),
               const PopupMenuDivider(),

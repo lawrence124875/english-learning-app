@@ -370,5 +370,18 @@
   "searchPlayFromHere": "この単語から再生",
   "searchExamples": "例文",
   "widgetReviewNone": "今日はスマート復習する単語がないため、すべての単語を表示中",
-  "shareUsageLabel": "匿名の利用統計とクラッシュレポートを送信"
+  "shareUsageLabel": "匿名の利用統計とクラッシュレポートを送信",
+  "backupMenu": "バックアップと復元",
+  "backupExport": "学習記録をエクスポート",
+  "backupExportHint": "ファイルに保存し、機種変更や再インストール後にインポートできます",
+  "backupRestore": "バックアップファイルから復元",
+  "backupRestoreHint": "ない記録だけを追加し、この端末の記録は上書きしません",
+  "backupSubject": "英単語学習 記録のバックアップ",
+  "backupEmpty": "バックアップできる記録はまだありません",
+  "backupExportDone": "バックアップの内容：\n苦手な単語 {starred} 個\n聞いた単語 {learned} 個\nスマート復習 {review} 個\nカスタム教材 {custom} 件\n\nファイルをクラウドに保存するか、自分宛てに送ったか確認してください。",
+  "backupRestoreDone": "追加しました：\n苦手な単語 {starred} 個\n聞いた単語 {learned} 個\nスマート復習 {review} 個\nカスタム教材 {custom} 件",
+  "backupRestoreStarLimited": "無料版の苦手な単語は最大 30 個です。{count} 個は追加されませんでした（登録後にもう一度復元すると追加されます）。",
+  "backupRestoreSkipped": "{count} 件はこの単語リストに見つからず、スキップしました。",
+  "backupRestoreBadFile": "このアプリのバックアップファイルではありません。「english_cruise_backup_」で始まるファイルを選んでください。",
+  "backupFailed": "処理に失敗しました。もう一度お試しください。"
 }

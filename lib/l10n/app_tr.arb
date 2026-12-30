@@ -370,5 +370,18 @@
   "searchPlayFromHere": "Bu kelimeden itibaren çal",
   "searchExamples": "Örnek cümleler",
   "widgetReviewNone": "Bugün Akıllı Tekrar için kelime yok; tüm kelimeler gösteriliyor",
-  "shareUsageLabel": "Anonim kullanım istatistikleri ve çökme raporlarını paylaş"
+  "shareUsageLabel": "Anonim kullanım istatistikleri ve çökme raporlarını paylaş",
+  "backupMenu": "Yedekle ve geri yükle",
+  "backupExport": "Öğrenme kayıtlarını dışa aktar",
+  "backupExportHint": "Yeniden kurulumdan sonra veya yeni telefonda içe aktarmak için dosyaya kaydet",
+  "backupRestore": "Yedek dosyasından geri yükle",
+  "backupRestoreHint": "Yalnızca eksik kayıtları ekler; bu telefondakilerin üzerine yazmaz",
+  "backupSubject": "İngilizce kelime öğrenme yedeği",
+  "backupEmpty": "Henüz yedeklenecek kayıt yok",
+  "backupExportDone": "Yedek içeriği:\nZor kelimeler: {starred}\nDinlenen kelimeler: {learned}\nAkıllı tekrar: {review}\nÖzel listeler: {custom}\n\nDosyanın buluta kaydedildiğinden veya kendinize gönderildiğinden emin olun.",
+  "backupRestoreDone": "Eklendi:\nZor kelimeler: {starred}\nDinlenen kelimeler: {learned}\nAkıllı tekrar: {review}\nÖzel listeler: {custom}",
+  "backupRestoreStarLimited": "Ücretsiz sürüm en fazla 30 zor kelime saklar; {count} kelime daha eklenmedi (abone olup yeniden geri yükleyerek ekleyebilirsiniz).",
+  "backupRestoreSkipped": "{count} öğe bu kelime listesinde bulunamadı ve atlandı.",
+  "backupRestoreBadFile": "Bu, bu uygulamanın yedek dosyası değil. \"english_cruise_backup_\" ile başlayan bir dosya seçin.",
+  "backupFailed": "Bir hata oluştu. Lütfen tekrar deneyin."
 }

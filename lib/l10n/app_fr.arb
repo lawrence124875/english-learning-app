@@ -370,5 +370,18 @@
   "searchPlayFromHere": "Lire à partir de ce mot",
   "searchExamples": "Exemples",
   "widgetReviewNone": "Aucun mot à réviser aujourd'hui : affichage de tous les mots",
-  "shareUsageLabel": "Partager des statistiques d'utilisation anonymes et les rapports de plantage"
+  "shareUsageLabel": "Partager des statistiques d'utilisation anonymes et les rapports de plantage",
+  "backupMenu": "Sauvegarde et restauration",
+  "backupExport": "Exporter les données d'apprentissage",
+  "backupExportHint": "Enregistrez-les dans un fichier à importer après réinstallation ou sur un nouveau téléphone",
+  "backupRestore": "Restaurer depuis une sauvegarde",
+  "backupRestoreHint": "Ajoute seulement ce qui manque ; rien n'est écrasé sur ce téléphone",
+  "backupSubject": "Sauvegarde du vocabulaire anglais",
+  "backupEmpty": "Aucune donnée à sauvegarder pour l'instant",
+  "backupExportDone": "La sauvegarde contient :\nMots difficiles : {starred}\nMots écoutés : {learned}\nRévision intelligente : {review}\nListes personnelles : {custom}\n\nVérifiez que le fichier est enregistré dans le cloud ou envoyé à vous-même.",
+  "backupRestoreDone": "Ajouté :\nMots difficiles : {starred}\nMots écoutés : {learned}\nRévision intelligente : {review}\nListes personnelles : {custom}",
+  "backupRestoreStarLimited": "La version gratuite garde 30 mots difficiles au maximum ; {count} autres n'ont pas été ajoutés (abonnez-vous puis restaurez à nouveau).",
+  "backupRestoreSkipped": "{count} éléments sont introuvables dans cette liste et ont été ignorés.",
+  "backupRestoreBadFile": "Ce n'est pas une sauvegarde de cette app. Choisissez un fichier commençant par « english_cruise_backup_ ».",
+  "backupFailed": "Une erreur s'est produite. Réessayez."
 }
