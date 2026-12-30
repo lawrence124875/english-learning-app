@@ -370,5 +370,18 @@
   "searchPlayFromHere": "Odtwarzaj od tego słowa",
   "searchExamples": "Przykłady",
   "widgetReviewNone": "Dziś brak słówek do powtórki — pokazuję wszystkie",
-  "shareUsageLabel": "Udostępniaj anonimowe statystyki i raporty awarii"
+  "shareUsageLabel": "Udostępniaj anonimowe statystyki i raporty awarii",
+  "backupMenu": "Kopia zapasowa i przywracanie",
+  "backupExport": "Eksportuj postępy w nauce",
+  "backupExportHint": "Zapisz do pliku, aby zaimportować po ponownej instalacji lub na nowym telefonie",
+  "backupRestore": "Przywróć z kopii zapasowej",
+  "backupRestoreHint": "Dodaje tylko brakujące dane; nic na tym telefonie nie zostanie nadpisane",
+  "backupSubject": "Kopia zapasowa słownictwa angielskiego",
+  "backupEmpty": "Brak danych do zapisania",
+  "backupExportDone": "Kopia zawiera:\nTrudne słowa: {starred}\nWysłuchane słowa: {learned}\nInteligentne powtórki: {review}\nWłasne listy: {custom}\n\nUpewnij się, że plik jest zapisany w chmurze lub wysłany do siebie.",
+  "backupRestoreDone": "Dodano:\nTrudne słowa: {starred}\nWysłuchane słowa: {learned}\nInteligentne powtórki: {review}\nWłasne listy: {custom}",
+  "backupRestoreStarLimited": "Wersja darmowa przechowuje do 30 trudnych słów; kolejne {count} nie zostały dodane (wykup subskrypcję i przywróć ponownie).",
+  "backupRestoreSkipped": "{count} pozycji nie ma na tej liście słów — pominięto.",
+  "backupRestoreBadFile": "To nie jest kopia zapasowa tej aplikacji. Wybierz plik zaczynający się od „english_cruise_backup_\".",
+  "backupFailed": "Coś poszło nie tak. Spróbuj ponownie."
 }

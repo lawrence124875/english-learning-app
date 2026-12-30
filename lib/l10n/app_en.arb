@@ -370,5 +370,18 @@
   "searchPlayFromHere": "Play from this word",
   "searchExamples": "Example sentences",
   "widgetReviewNone": "No Smart Review words today — showing all words",
-  "shareUsageLabel": "Share anonymous usage stats & crash reports"
+  "shareUsageLabel": "Share anonymous usage stats & crash reports",
+  "backupMenu": "Backup & restore",
+  "backupExport": "Export learning records",
+  "backupExportHint": "Save to a file to import after reinstalling or on a new phone",
+  "backupRestore": "Restore from backup file",
+  "backupRestoreHint": "Only adds missing records; nothing on this phone is overwritten",
+  "backupSubject": "English vocabulary learning backup",
+  "backupEmpty": "No records to back up yet",
+  "backupExportDone": "The backup contains:\nUnfamiliar words: {starred}\nWords heard: {learned}\nSmart review: {review}\nCustom lists: {custom}\n\nMake sure the file is saved to cloud storage or sent to yourself.",
+  "backupRestoreDone": "Added:\nUnfamiliar words: {starred}\nWords heard: {learned}\nSmart review: {review}\nCustom lists: {custom}",
+  "backupRestoreStarLimited": "The free version keeps up to 30 unfamiliar words; {count} more were not added (subscribe and restore again to add them).",
+  "backupRestoreSkipped": "{count} items were not found in this word list and were skipped.",
+  "backupRestoreBadFile": "This is not a backup file from this app. Choose a file starting with \"english_cruise_backup_\".",
+  "backupFailed": "Something went wrong. Please try again."
 }

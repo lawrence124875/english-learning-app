@@ -370,5 +370,18 @@
   "searchPlayFromHere": "Putar mulai dari kata ini",
   "searchExamples": "Contoh kalimat",
   "widgetReviewNone": "Hari ini tidak ada kata untuk Ulasan Cerdas; menampilkan semua kata",
-  "shareUsageLabel": "Bagikan statistik penggunaan anonim & laporan error"
+  "shareUsageLabel": "Bagikan statistik penggunaan anonim & laporan error",
+  "backupMenu": "Cadangkan & pulihkan",
+  "backupExport": "Ekspor catatan belajar",
+  "backupExportHint": "Simpan ke file untuk diimpor setelah instal ulang atau di ponsel baru",
+  "backupRestore": "Pulihkan dari file cadangan",
+  "backupRestoreHint": "Hanya menambah catatan yang belum ada; data di ponsel ini tidak ditimpa",
+  "backupSubject": "Cadangan catatan belajar kosakata Inggris",
+  "backupEmpty": "Belum ada catatan untuk dicadangkan",
+  "backupExportDone": "Isi cadangan:\nKata belum dikuasai: {starred}\nKata yang didengar: {learned}\nUlasan pintar: {review}\nDaftar kustom: {custom}\n\nPastikan file sudah disimpan ke cloud atau dikirim ke diri sendiri.",
+  "backupRestoreDone": "Ditambahkan:\nKata belum dikuasai: {starred}\nKata yang didengar: {learned}\nUlasan pintar: {review}\nDaftar kustom: {custom}",
+  "backupRestoreStarLimited": "Versi gratis menyimpan maksimal 30 kata belum dikuasai; {count} lainnya tidak ditambahkan (berlangganan lalu pulihkan lagi untuk menambahkannya).",
+  "backupRestoreSkipped": "{count} item tidak ditemukan di daftar kata ini dan dilewati.",
+  "backupRestoreBadFile": "Ini bukan file cadangan dari aplikasi ini. Pilih file yang diawali \"english_cruise_backup_\".",
+  "backupFailed": "Terjadi kesalahan. Coba lagi."
 }

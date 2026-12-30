@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' show Random, max;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart'
@@ -10,6 +11,7 @@ import '../../domain/models/playback_settings.dart';
 import '../../domain/services/playlist_builder.dart';
 import '../../domain/services/free_tier.dart';
 import '../../domain/services/spaced_review.dart';
+import '../../domain/services/learning_backup.dart';
 import '../../data/repositories/word_repository.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../data/sources/onboard_trial_prompt.dart';
@@ -723,6 +725,139 @@ class AppState extends ChangeNotifier {
     _starredSets[dataset.id] = <int>{};
     _playbackStates[dataset.id] = _rebuildPlaylist(dataset, <int>{});
     notifyListeners();
+  }
+
+  // ---- 備份與還原（格式見 LearningBackup） ----
+
+  /// 打包目前的學習紀錄（★、聽過、複習、播放位置、設定、連續天數、自訂教材）。
+  Future<Map<String, Object?>> buildBackup() async {
+    await applyWidgetStarOps();
+    await _persistCurrentProgress();
+    final prefs = await SharedPreferences.getInstance();
+    final review = <String, List<int>>{};
+    try {
+      final m = jsonDecode(prefs.getString(SpacedReview.cardsKey) ?? '{}')
+          as Map<String, dynamic>;
+      m.forEach((k, v) {
+        if (v is List) review[k] = [for (final x in v) x is int ? x : 0];
+      });
+    } catch (_) {}
+    Map<String, Object?>? savedSettings;
+    try {
+      final raw = prefs.getString('settings_v1');
+      if (raw != null) savedSettings = (jsonDecode(raw) as Map).cast();
+    } catch (_) {}
+    return LearningBackup.build(
+      datasets: datasets,
+      starred: _starredSets,
+      learnedKeys: prefs.getStringList(SpacedReview.learnedKey) ?? const [],
+      review: review,
+      progress: {
+        for (final e in _playbackStates.entries)
+          e.key: DatasetPlaybackJson(
+              e.value.playlist, e.value.currentStep, e.value.cycleCount)
+      },
+      settings: savedSettings,
+      streakDays: stats.streakDays,
+      streakLast: stats.streakLast,
+      now: DateTime.now(),
+    );
+  }
+
+  /// 從備份補上沒有的紀錄，不覆蓋已有的；免費版 ★ 照 30 上限。
+  Future<RestorePlan> restoreBackup(Map<String, Object?> data) async {
+    await applyWidgetStarOps();
+    if (isPlaying) stopCruise();
+    final prefs = await SharedPreferences.getInstance();
+
+    final newCustom = LearningBackup.missingCustomDatasets(
+        data, datasets.map((d) => d.id));
+    for (final d in newCustom) {
+      await _customDatasetRepository.save(d);
+      datasets.add(d);
+      _starredSets[d.id] = <int>{};
+    }
+
+    final learned = prefs.getStringList(SpacedReview.learnedKey) ?? <String>[];
+    Map<String, dynamic> cards = {};
+    try {
+      cards = jsonDecode(prefs.getString(SpacedReview.cardsKey) ?? '{}')
+          as Map<String, dynamic>;
+    } catch (_) {}
+    final plan = LearningBackup.plan(
+      data,
+      datasets: datasets,
+      starred: _starredSets,
+      learnedKeys: learned.toSet(),
+      reviewKeys: cards.keys.toSet(),
+      progressDatasets: {
+        for (final d in datasets)
+          if (prefs.containsKey('progress_v1_${d.id}')) d.id
+      },
+      starRoom: isPremium
+          ? null
+          : max(0, FreeTierRules.starredLimit - totalStarredCount),
+    );
+    plan.customDatasets = newCustom.length;
+
+    for (final e in plan.starred.entries) {
+      final set = {...?_starredSets[e.key], ...e.value};
+      _starredSets[e.key] = set;
+      await _progressRepository.saveStarred(e.key, set);
+    }
+    if (plan.learned.isNotEmpty) {
+      await prefs.setStringList(
+          SpacedReview.learnedKey, [...learned, ...plan.learned]);
+    }
+    if (plan.review.isNotEmpty) {
+      await prefs.setString(SpacedReview.cardsKey,
+          jsonEncode({...cards, ...plan.review}));
+    }
+    if (plan.streakDays > 0 &&
+        (prefs.getInt('stats_streak_days_v1') ?? 0) == 0) {
+      await prefs.setInt('stats_streak_days_v1', plan.streakDays);
+      await prefs.setString('stats_streak_last_v1', plan.streakLast!);
+    } else {
+      plan.streakDays = 0;
+    }
+
+    // 播放清單：這支手機沒存過的才用備份的位置；不合目前免費範圍就重建。
+    for (final d in datasets) {
+      final p = plan.progress[d.id];
+      final allowed = unlockedCount(d);
+      if (p != null && p.playlist.every((i) => i < allowed)) {
+        _playbackStates[d.id] = DatasetPlaybackState(
+            playlist: p.playlist,
+            currentStep: p.currentStep,
+            cycleCount: p.cycleCount);
+        await _progressRepository.saveProgress(d.id, _playbackStates[d.id]!);
+      } else if (!_playbackStates.containsKey(d.id) ||
+          (plan.starred.containsKey(d.id) &&
+              (settings.scopeMode == ScopeMode.starredRandom ||
+                  settings.scopeMode == ScopeMode.starredSequential))) {
+        _playbackStates[d.id] = _rebuildPlaylist(d, _starredSets[d.id]!);
+        await _progressRepository.saveProgress(d.id, _playbackStates[d.id]!);
+      }
+    }
+
+    // 設定：這支手機從沒改過設定才套用（統計同意不還原，照這支手機的地區／選擇）。
+    final s = plan.settings;
+    if (s != null && !prefs.containsKey('settings_v1')) {
+      try {
+        await updateSettings(PlaybackSettings.fromJson({...s})
+            .copyWith(shareUsage: settings.shareUsage));
+      } catch (_) {
+        plan.settings = null;
+      }
+    } else {
+      plan.settings = null;
+    }
+
+    stats = await _statsRepository.loadStats();
+    _updateNowPlaying();
+    notifyListeners();
+    unawaited(refreshReviewDue());
+    return plan;
   }
 
   /// 刪除一份自訂教材。如果使用者當下正切在這份教材上，會自動切回

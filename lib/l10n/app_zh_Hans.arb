@@ -370,5 +370,18 @@
   "searchPlayFromHere": "从这个词开始播放",
   "searchExamples": "例句",
   "widgetReviewNone": "今天没有要智能复习的词，先显示全部单词",
-  "shareUsageLabel": "分享匿名使用统计与崩溃报告"
+  "shareUsageLabel": "分享匿名使用统计与崩溃报告",
+  "backupMenu": "备份与还原",
+  "backupExport": "导出学习记录",
+  "backupExportHint": "存成文件，换手机或重新安装后可导入",
+  "backupRestore": "从备份文件还原",
+  "backupRestoreHint": "只补上没有的记录，不会覆盖这台手机上的",
+  "backupSubject": "智慧听觉巡航 学习记录备份",
+  "backupEmpty": "还没有可以备份的记录",
+  "backupExportDone": "备份文件包含：\n不熟悉 {starred} 个\n听过的词 {learned} 个\n智慧复习 {review} 个\n自定义教材 {custom} 份\n\n请确认文件已存到云盘或发给自己。",
+  "backupRestoreDone": "已补上：\n不熟悉 {starred} 个\n听过的词 {learned} 个\n智慧复习 {review} 个\n自定义教材 {custom} 份",
+  "backupRestoreStarLimited": "免费版不熟悉最多 30 个，另有 {count} 个没有加入（订阅后再还原一次即可补上）。",
+  "backupRestoreSkipped": "{count} 条在这版词表找不到，已跳过。",
+  "backupRestoreBadFile": "这不是本 App 的备份文件，请选择以“english_cruise_backup_”开头的文件。",
+  "backupFailed": "处理失败，请再试一次。"
 }

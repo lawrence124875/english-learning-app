@@ -370,5 +370,18 @@
   "searchPlayFromHere": "Phát từ từ này",
   "searchExamples": "Câu ví dụ",
   "widgetReviewNone": "Hôm nay không có từ cần ôn, đang hiện tất cả các từ",
-  "shareUsageLabel": "Chia sẻ thống kê sử dụng ẩn danh và báo cáo sự cố"
+  "shareUsageLabel": "Chia sẻ thống kê sử dụng ẩn danh và báo cáo sự cố",
+  "backupMenu": "Sao lưu và khôi phục",
+  "backupExport": "Xuất dữ liệu học",
+  "backupExportHint": "Lưu thành tệp để nhập lại khi cài lại hoặc đổi điện thoại",
+  "backupRestore": "Khôi phục từ tệp sao lưu",
+  "backupRestoreHint": "Chỉ thêm dữ liệu còn thiếu, không ghi đè dữ liệu trên điện thoại này",
+  "backupSubject": "Sao lưu dữ liệu học từ vựng tiếng Anh",
+  "backupEmpty": "Chưa có dữ liệu để sao lưu",
+  "backupExportDone": "Tệp sao lưu gồm:\nTừ chưa thuộc: {starred}\nTừ đã nghe: {learned}\nÔn tập thông minh: {review}\nDanh sách tự tạo: {custom}\n\nHãy chắc chắn tệp đã được lưu lên đám mây hoặc gửi cho chính bạn.",
+  "backupRestoreDone": "Đã thêm:\nTừ chưa thuộc: {starred}\nTừ đã nghe: {learned}\nÔn tập thông minh: {review}\nDanh sách tự tạo: {custom}",
+  "backupRestoreStarLimited": "Bản miễn phí lưu tối đa 30 từ chưa thuộc; {count} từ khác chưa được thêm (đăng ký rồi khôi phục lại để thêm).",
+  "backupRestoreSkipped": "{count} mục không có trong danh sách từ này nên đã bỏ qua.",
+  "backupRestoreBadFile": "Đây không phải tệp sao lưu của ứng dụng này. Hãy chọn tệp bắt đầu bằng \"english_cruise_backup_\".",
+  "backupFailed": "Đã xảy ra lỗi. Vui lòng thử lại."
 }

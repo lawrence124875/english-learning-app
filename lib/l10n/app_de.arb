@@ -370,5 +370,18 @@
   "searchPlayFromHere": "Ab diesem Wort abspielen",
   "searchExamples": "Beispielsätze",
   "widgetReviewNone": "Heute nichts für die smarte Wiederholung – alle Wörter werden angezeigt",
-  "shareUsageLabel": "Anonyme Nutzungsstatistiken & Absturzberichte teilen"
+  "shareUsageLabel": "Anonyme Nutzungsstatistiken & Absturzberichte teilen",
+  "backupMenu": "Sichern & Wiederherstellen",
+  "backupExport": "Lerndaten exportieren",
+  "backupExportHint": "Als Datei speichern, um sie nach Neuinstallation oder auf einem neuen Handy zu importieren",
+  "backupRestore": "Aus Sicherung wiederherstellen",
+  "backupRestoreHint": "Fügt nur Fehlendes hinzu; auf diesem Handy wird nichts überschrieben",
+  "backupSubject": "Sicherung des Englisch-Wortschatzes",
+  "backupEmpty": "Noch keine Daten zum Sichern",
+  "backupExportDone": "Die Sicherung enthält:\nSchwierige Wörter: {starred}\nGehörte Wörter: {learned}\nSmarte Wiederholung: {review}\nEigene Listen: {custom}\n\nPrüfe, ob die Datei in der Cloud gespeichert oder an dich selbst gesendet wurde.",
+  "backupRestoreDone": "Hinzugefügt:\nSchwierige Wörter: {starred}\nGehörte Wörter: {learned}\nSmarte Wiederholung: {review}\nEigene Listen: {custom}",
+  "backupRestoreStarLimited": "Die Gratisversion speichert höchstens 30 schwierige Wörter; {count} weitere wurden nicht hinzugefügt (abonnieren und erneut wiederherstellen).",
+  "backupRestoreSkipped": "{count} Einträge fehlen in dieser Wortliste und wurden übersprungen.",
+  "backupRestoreBadFile": "Das ist keine Sicherung dieser App. Wähle eine Datei, die mit „english_cruise_backup_\" beginnt.",
+  "backupFailed": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
 }
