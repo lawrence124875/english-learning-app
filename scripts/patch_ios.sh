@@ -63,6 +63,9 @@ for l in zh-Hant zh-Hans en ja ko vi id es pt-BR th ar fr it de tr pl; do
   $PB -c "Add :CFBundleLocalizations:$i string $l" "$PLIST"; i=$((i+1))
 done
 setp ITSAppUsesNonExemptEncryption bool false
+# 統計與當機報告預設不蒐集，確認地區或使用者同意後才打開（usage_consent.dart）
+setp FIREBASE_ANALYTICS_COLLECTION_ENABLED bool false
+setp FirebaseCrashlyticsCollectionEnabled bool false
 plutil -lint "$PLIST"
 
 # 4) App 圖示：用 tools/icons/out/ios/icon_1024.png 依原本每張圖的尺寸覆蓋 Flutter 預設圖示

@@ -369,5 +369,6 @@
   "searchLocked": "Kata ini di luar jangkauan gratis. Upgrade untuk memutarnya dan melihat contoh kalimat.",
   "searchPlayFromHere": "Putar mulai dari kata ini",
   "searchExamples": "Contoh kalimat",
-  "widgetReviewNone": "Hari ini tidak ada kata untuk Ulasan Cerdas; menampilkan semua kata"
+  "widgetReviewNone": "Hari ini tidak ada kata untuk Ulasan Cerdas; menampilkan semua kata",
+  "shareUsageLabel": "Bagikan statistik penggunaan anonim & laporan error"
 }

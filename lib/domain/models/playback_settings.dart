@@ -42,6 +42,8 @@ class PlaybackSettings {
   final bool speakExampleTranslation; // v29：例句後念翻譯
   final bool widgetSpeakOnNext; // v38：桌面小工具按「下一個」時朗讀（預設關）
   final bool widgetHideMeaning; // v39：桌面小工具先藏翻譯，點一下才顯示（預設關）
+  /// 分享匿名使用統計與當機報告：null＝使用者沒選過，依地區決定（見 UsageConsent）。
+  final bool? shareUsage;
 
   const PlaybackSettings({
     this.scopeMode = ScopeMode.allRandom,
@@ -59,6 +61,7 @@ class PlaybackSettings {
     this.speakExampleTranslation = true,
     this.widgetSpeakOnNext = false,
     this.widgetHideMeaning = false,
+    this.shareUsage,
   });
 
   PlaybackSettings copyWith({
@@ -78,6 +81,7 @@ class PlaybackSettings {
     bool? speakExampleTranslation,
     bool? widgetSpeakOnNext,
     bool? widgetHideMeaning,
+    bool? shareUsage,
   }) {
     return PlaybackSettings(
       scopeMode: scopeMode ?? this.scopeMode,
@@ -98,6 +102,7 @@ class PlaybackSettings {
           speakExampleTranslation ?? this.speakExampleTranslation,
       widgetSpeakOnNext: widgetSpeakOnNext ?? this.widgetSpeakOnNext,
       widgetHideMeaning: widgetHideMeaning ?? this.widgetHideMeaning,
+      shareUsage: shareUsage ?? this.shareUsage,
     );
   }
 
@@ -117,6 +122,7 @@ class PlaybackSettings {
         'speakExampleTranslation': speakExampleTranslation,
         'widgetSpeakOnNext': widgetSpeakOnNext,
         'widgetHideMeaning': widgetHideMeaning,
+        'shareUsage': shareUsage,
       };
 
   factory PlaybackSettings.fromJson(Map<String, dynamic> json) {
@@ -139,6 +145,7 @@ class PlaybackSettings {
           json['speakExampleTranslation'] as bool? ?? true,
       widgetSpeakOnNext: json['widgetSpeakOnNext'] as bool? ?? false,
       widgetHideMeaning: json['widgetHideMeaning'] as bool? ?? false,
+      shareUsage: json['shareUsage'] as bool?,
     );
   }
 

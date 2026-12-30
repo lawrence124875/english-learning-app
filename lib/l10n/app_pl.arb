@@ -369,5 +369,6 @@
   "searchLocked": "To słowo jest poza darmowym zakresem. Przejdź na Premium, aby go posłuchać i zobaczyć przykłady.",
   "searchPlayFromHere": "Odtwarzaj od tego słowa",
   "searchExamples": "Przykłady",
-  "widgetReviewNone": "Dziś brak słówek do powtórki — pokazuję wszystkie"
+  "widgetReviewNone": "Dziś brak słówek do powtórki — pokazuję wszystkie",
+  "shareUsageLabel": "Udostępniaj anonimowe statystyki i raporty awarii"
 }

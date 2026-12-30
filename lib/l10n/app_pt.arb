@@ -369,5 +369,6 @@
   "searchLocked": "Esta palavra está fora da faixa gratuita. Assine o Premium para ouvi-la e ver exemplos.",
   "searchPlayFromHere": "Tocar a partir desta palavra",
   "searchExamples": "Exemplos",
-  "widgetReviewNone": "Nada para a revisão inteligente hoje; mostrando todas as palavras"
+  "widgetReviewNone": "Nada para a revisão inteligente hoje; mostrando todas as palavras",
+  "shareUsageLabel": "Compartilhar estatísticas de uso anônimas e relatórios de falhas"
 }

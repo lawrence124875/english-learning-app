@@ -19,6 +19,7 @@ import '../../data/sources/tts_audio_handler.dart';
 import '../../data/sources/subscription_service.dart';
 import '../../data/sources/ads_service.dart';
 import '../../data/sources/analytics_service.dart';
+import '../../data/sources/usage_consent.dart';
 import '../../data/sources/paywall_offer.dart';
 import '../../data/repositories/stats_repository.dart';
 import '../../data/sources/notification_service.dart';
@@ -564,6 +565,10 @@ class AppState extends ChangeNotifier {
     datasets = await _wordRepository.loadAllDatasets();
     datasets.addAll(await _customDatasetRepository.loadAll());
     settings = await _progressRepository.loadSettings();
+    // 統計與當機報告預設不蒐集；確認地區或使用者同意後才打開（不等它完成）。
+    // 使用者屬性在關閉時設定會被忽略，所以打開後再設一次。
+    unawaited(UsageConsent.applyOnStart(() => settings.shareUsage).then(
+        (_) => AnalyticsService.setUserProperties(isPremium: isPremium)));
     await _applyVoiceIfNeeded();
     await _ttsService.setRate(settings.speechRate);
 

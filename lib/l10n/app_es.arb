@@ -369,5 +369,6 @@
   "searchLocked": "Esta palabra está fuera del rango gratuito. Mejora a Premium para reproducirla y ver ejemplos.",
   "searchPlayFromHere": "Reproducir desde esta palabra",
   "searchExamples": "Ejemplos",
-  "widgetReviewNone": "Hoy no hay palabras para el repaso inteligente; se muestran todas"
+  "widgetReviewNone": "Hoy no hay palabras para el repaso inteligente; se muestran todas",
+  "shareUsageLabel": "Compartir estadísticas de uso anónimas e informes de errores"
 }

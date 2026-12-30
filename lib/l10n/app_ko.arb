@@ -369,5 +369,6 @@
   "searchLocked": "이 단어는 무료 범위 밖입니다. 업그레이드하면 재생하고 예문을 볼 수 있습니다.",
   "searchPlayFromHere": "이 단어부터 재생",
   "searchExamples": "예문",
-  "widgetReviewNone": "오늘 스마트 복습할 단어가 없어 모든 단어를 표시합니다"
+  "widgetReviewNone": "오늘 스마트 복습할 단어가 없어 모든 단어를 표시합니다",
+  "shareUsageLabel": "익명 사용 통계 및 오류 보고서 공유"
 }

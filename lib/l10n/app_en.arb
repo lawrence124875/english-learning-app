@@ -369,5 +369,6 @@
   "searchLocked": "This word is outside the free range. Upgrade to play it and see example sentences.",
   "searchPlayFromHere": "Play from this word",
   "searchExamples": "Example sentences",
-  "widgetReviewNone": "No Smart Review words today — showing all words"
+  "widgetReviewNone": "No Smart Review words today — showing all words",
+  "shareUsageLabel": "Share anonymous usage stats & crash reports"
 }

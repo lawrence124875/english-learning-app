@@ -369,5 +369,6 @@
   "searchLocked": "Bu kelime ücretsiz kapsamın dışında. Dinlemek ve örnek cümleleri görmek için Premium'a geç.",
   "searchPlayFromHere": "Bu kelimeden itibaren çal",
   "searchExamples": "Örnek cümleler",
-  "widgetReviewNone": "Bugün Akıllı Tekrar için kelime yok; tüm kelimeler gösteriliyor"
+  "widgetReviewNone": "Bugün Akıllı Tekrar için kelime yok; tüm kelimeler gösteriliyor",
+  "shareUsageLabel": "Anonim kullanım istatistikleri ve çökme raporlarını paylaş"
 }

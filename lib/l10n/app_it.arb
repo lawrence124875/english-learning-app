@@ -369,5 +369,6 @@
   "searchLocked": "Questa parola è fuori dalla parte gratuita. Passa a Premium per ascoltarla e vedere gli esempi.",
   "searchPlayFromHere": "Riproduci da questa parola",
   "searchExamples": "Esempi",
-  "widgetReviewNone": "Oggi niente da ripassare: vengono mostrate tutte le parole"
+  "widgetReviewNone": "Oggi niente da ripassare: vengono mostrate tutte le parole",
+  "shareUsageLabel": "Condividi statistiche d'uso anonime e rapporti sugli arresti anomali"
 }
