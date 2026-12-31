@@ -76,8 +76,18 @@ struct RevealMeaningIntent: AppIntent {
 @available(iOS 17.0, *)
 struct SpeakWordIntent: AudioPlaybackIntent {
   static var title: LocalizedStringResource = "Pronounce"
+  /// 2026-12-31：由小工具帶入要念的字。沒有 App Group 時 App 程序看不到小工具目前顯示哪個字。
+  @Parameter(title: "Word", default: "") var word: String
+  @Parameter(title: "Language", default: "en-US") var lang: String
+
+  init() {}
+  init(word: String, lang: String) {
+    self.word = word
+    self.lang = lang
+  }
+
   func perform() async throws -> some IntentResult {
-    await WordSpeaker.speakCurrent()
+    if word.isEmpty { await WordSpeaker.speakCurrent() } else { await WordSpeaker.shared.speak(word, lang: lang) }
     return .result()
   }
 }
@@ -102,7 +112,7 @@ final class WordSpeaker: NSObject, AVSpeechSynthesizerDelegate {
     finish()
     let u = AVSpeechUtterance(string: text)
     u.voice = AVSpeechSynthesisVoice(language: lang)
-    let rate = Float(WordGroup.defaults?.string(forKey: "ew_rate") ?? "") ?? 0.4
+    let rate = Float(WordGroup.str("ew_rate")) ?? 0.4
     u.rate = max(AVSpeechUtteranceMinimumSpeechRate, min(AVSpeechUtteranceMaximumSpeechRate, rate))
     await withCheckedContinuation { c in
       cont = c

@@ -1,25 +1,53 @@
 import Foundation
+import Security
 
 /// App 與小工具共用的 App Group（同奇門 QimenGroup）。側載工具用免費 Apple ID 簽章時會把
 /// group.tw.bcc.englishapp 改成 group.tw.bcc.englishapp.<TeamID>，所以從 embedded.mobileprovision 讀實際名稱。
 enum WordGroup {
   static let base = "group.tw.bcc.englishapp"
 
-  static let id: String = {
+  /// embedded.mobileprovision 整份內容（側載才有；App Store 版沒有）。
+  static let profile: [String: Any] = {
     guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
           let data = try? Data(contentsOf: url),
           let text = String(data: data, encoding: .isoLatin1),
           let start = text.range(of: "<?xml"),
           let end = text.range(of: "</plist>", range: start.upperBound..<text.endIndex),
           let plistData = String(text[start.lowerBound..<end.upperBound]).data(using: .isoLatin1),
-          let plist = try? PropertyListSerialization.propertyList(from: plistData, format: nil) as? [String: Any],
-          let ent = plist["Entitlements"] as? [String: Any],
-          let groups = ent["com.apple.security.application-groups"] as? [String]
-    else { return base }
+          let plist = try? PropertyListSerialization.propertyList(from: plistData, format: nil) as? [String: Any]
+    else { return [:] }
+    return plist
+  }()
+
+  static var entitlements: [String: Any] { profile["Entitlements"] as? [String: Any] ?? [:] }
+
+  /// 簽章真的有權限、系統也給了容器的 App Group；nil＝這次安裝沒有 App Group
+  /// （2026-12-31：Sideloadly＋免費 Apple ID 完全不給，App 與小工具各寫各的）。
+  static let granted: String? = {
+    let groups = entitlements["com.apple.security.application-groups"] as? [String] ?? []
     let mine = groups.filter { $0 == base || $0.hasPrefix(base + ".") }
       .filter { !$0.hasPrefix(base + ".WordWidget") }
-    return mine.min(by: { $0.count < $1.count }) ?? base
+      .sorted { $0.count < $1.count }
+    return (mine + [base]).first {
+      FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) != nil
+    }
   }()
+
+  /// 沒有 App Group 時仍用原名當一般 suite（各自程序內的本機資料）。
+  static var id: String { granted ?? base }
+
+  /// 小工具自己寫的 key（沒有 App Group 時留在小工具本機）；其餘是 App 寫的，改從鑰匙圈讀。
+  static let widgetKeys: Set<String> = ["ew_mode", "ew_ofs", "ew_cur", "ew_pin", "ew_pin_slot", "ew_hist",
+                                        "ew_fwd", "ew_msg", "ew_reveal", "ew_star_ops"]
+
+  /// 資料來源：group＝App Group；keychain＝共用鑰匙圈；bundle＝讀不到 App 資料，改用內建單字（W1）。
+  static var source: String {
+    if granted != nil { return "group" }
+    return WordShared.load() != nil ? "keychain" : "bundle"
+  }
+
+  /// 沒有 App Group 時不能把 ★ 傳回 App，小工具上不顯示 ★ 按鈕。
+  static var canStar: Bool { granted != nil }
 
   static var defaults: UserDefaults? { UserDefaults(suiteName: id) }
 
@@ -55,9 +83,13 @@ enum WordGroup {
   static func slotOf(_ date: Date) -> Int { Int(date.timeIntervalSince1970 / slot) }
 
   static func list(_ key: String) -> [Word] {
-    guard let s = defaults?.string(forKey: key), let d = s.data(using: .utf8),
-          let arr = try? JSONSerialization.jsonObject(with: d) as? [[String: Any]] else { return [] }
-    return arr.map { Word($0) }
+    let fallback = key == "ew_all" && granted == nil
+    guard let d = str(key).data(using: .utf8),
+          let arr = try? JSONSerialization.jsonObject(with: d) as? [[String: Any]] else {
+      return fallback ? WordBundled.words : []
+    }
+    let out = arr.map { Word($0) }
+    return out.isEmpty && fallback ? WordBundled.words : out
   }
 
   static func save(_ key: String, _ words: [Word]) {
@@ -68,7 +100,7 @@ enum WordGroup {
   }
 
   static func one(_ key: String) -> Word? {
-    guard let s = defaults?.string(forKey: key), let d = s.data(using: .utf8),
+    guard let d = str(key).data(using: .utf8),
           let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return nil }
     return Word(o)
   }
@@ -83,7 +115,10 @@ enum WordGroup {
   /// v40：智慧複習模式（全部 → 不熟悉 → 智慧複習）。
   static var reviewMode: Bool { defaults?.string(forKey: "ew_mode") == "review" }
   static var offset: Int { defaults?.integer(forKey: "ew_ofs") ?? 0 }
-  static func str(_ k: String) -> String { defaults?.string(forKey: k) ?? "" }
+  static func str(_ k: String) -> String {
+    if granted == nil && !widgetKeys.contains(k), let v = WordShared.load()?[k] as? String { return v }
+    return defaults?.string(forKey: k) ?? ""
+  }
 
   // ---- ★（App 的「不熟悉」；小工具只排隊 ew_star_ops，App 讀取後寫回）----
   static var applied: Int64 { Int64(str("ew_star_applied")) ?? 0 }
@@ -236,5 +271,96 @@ enum WordGroup {
     let last = str("ew_streak_last")
     if last != today && last != yesterday { return "" }
     return "🔥 " + tpl.replacingOccurrences(of: "987654321", with: "\(n)")
+  }
+}
+
+/// 沒有 App Group 時的備援（比照奇門 QimenShared）：App 把 ew_* 資料壓縮放進同一開發者帳號共用的鑰匙圈，小工具從那裡讀。
+/// 只放小工具顯示用的副本；「不熟悉」紀錄仍只在 App 的 shared_preferences，不受影響。
+enum WordShared {
+  static let service = "tw.bcc.englishapp.widget"
+
+  /// 鑰匙圈群組候選：描述檔的 keychain-access-groups（萬用字元換成固定名稱）＋TeamID 前綴。
+  static var accessGroups: [String] {
+    let name = "tw.bcc.englishapp.shared"
+    var out: [String] = []
+    for g in WordGroup.entitlements["keychain-access-groups"] as? [String] ?? [] {
+      out.append(g.hasSuffix("*") ? String(g.dropLast()) + name : g)
+    }
+    for p in WordGroup.profile["ApplicationIdentifierPrefix"] as? [String] ?? [] { out.append("\(p).\(name)") }
+    var seen = Set<String>()
+    return out.filter { seen.insert($0).inserted }
+  }
+
+  private static var base: [String: Any] {
+    [kSecClass as String: kSecClassGenericPassword,
+     kSecAttrService as String: service,
+     kSecAttrAccount as String: "data"]
+  }
+
+  /// App 端：把 App Group 名稱那個 suite 裡 App 寫的 ew_* 複製進鑰匙圈。有 App Group 就不用做。
+  static func publish() {
+    guard WordGroup.granted == nil, let d = UserDefaults(suiteName: WordGroup.id) else { return }
+    var values: [String: Any] = [:]
+    for (k, v) in d.dictionaryRepresentation() where k.hasPrefix("ew_") && !WordGroup.widgetKeys.contains(k) {
+      values[k] = v
+    }
+    guard !values.isEmpty,
+          let plist = try? PropertyListSerialization.data(fromPropertyList: values, format: .binary, options: 0),
+          let packed = try? (plist as NSData).compressed(using: .zlib) as Data
+    else { return }
+    SecItemDelete(base as CFDictionary)
+    var item = base
+    item[kSecValueData as String] = packed
+    item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock  // 鎖定時小工具也要能讀
+    for g in accessGroups {
+      item[kSecAttrAccessGroup as String] = g
+      if SecItemAdd(item as CFDictionary, nil) == errSecSuccess { return }
+    }
+    item.removeValue(forKey: kSecAttrAccessGroup as String)
+    SecItemAdd(item as CFDictionary, nil)
+  }
+
+  private static var cache: (Date, [String: Any]?)?
+
+  /// 小工具端：nil＝鑰匙圈也沒有共用到。快取 2 秒（一次畫面會讀很多 key）。
+  static func load() -> [String: Any]? {
+    if let c = cache, Date().timeIntervalSince(c.0) < 2 { return c.1 }
+    var q = base
+    q[kSecReturnData as String] = true
+    q[kSecMatchLimit as String] = kSecMatchLimitOne
+    var out: CFTypeRef?
+    var r: [String: Any]? = nil
+    if SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let packed = out as? Data,
+       let plist = try? (packed as NSData).decompressed(using: .zlib) as Data {
+      r = try? PropertyListSerialization.propertyList(from: plist, format: nil) as? [String: Any]
+    }
+    cache = (Date(), r)
+    return r
+  }
+}
+
+/// 最後備援：完全拿不到 App 資料時，直接讀 App 內建的 NGSL 單字表（小工具在 Runner.app/PlugIns 裡，可讀上層 App 的檔案），
+/// 翻譯用手機語言。沒有例句、沒有 ★。
+enum WordBundled {
+  static let words: [WordGroup.Word] = {
+    let me = Bundle.main.bundleURL
+    let app = me.pathExtension == "appex" ? me.deletingLastPathComponent().deletingLastPathComponent() : me
+    let url = app.appendingPathComponent("Frameworks/App.framework/flutter_assets/assets/data/ngsl_2809.json")
+    guard let data = try? Data(contentsOf: url),
+          let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+          let items = o["items"] as? [[String: Any]] else { return [] }
+    let lang = locale
+    return items.compactMap { it in
+      guard let w = it["w"] as? String, !w.isEmpty else { return nil }
+      let m = it["m"] as? [String: String] ?? [:]
+      return WordGroup.Word(w: w, m: m[lang] ?? m["zh-TW"] ?? "", e: "", t: "", l: "en-US")
+    }
+  }()
+
+  static var locale: String {
+    let p = Locale.preferredLanguages.first ?? "zh-TW"
+    if p.hasPrefix("zh") { return p.contains("Hans") || p.hasSuffix("CN") || p.hasSuffix("SG") ? "zh-CN" : "zh-TW" }
+    if p.hasPrefix("pt") { return "pt-BR" }
+    return String(p.prefix(while: { $0 != "-" && $0 != "_" }))
   }
 }

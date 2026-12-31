@@ -7,7 +7,13 @@ enum AppGroupChannel {
     guard let registrar = registrar else { return }
     let ch = FlutterMethodChannel(name: "englishapp/appgroup", binaryMessenger: registrar.messenger())
     ch.setMethodCallHandler { call, result in
-      if call.method == "groupId" { result(WordGroup.id) } else { result(FlutterMethodNotImplemented) }
+      switch call.method {
+      case "groupId": result(WordGroup.id)
+      case "publish":  // 沒有 App Group 時把剛存的資料經鑰匙圈轉交小工具
+        WordShared.publish()
+        result(nil)
+      default: result(FlutterMethodNotImplemented)
+      }
     }
   }
 }

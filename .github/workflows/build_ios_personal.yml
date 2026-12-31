@@ -56,6 +56,15 @@ jobs:
           # ditto 會把符號連結複製成實體檔（IPA 內不能有符號連結）
           ditto build/ios/iphoneos/Runner.app Payload/Runner.app
           xattr -cr Payload
+          # 2026-12-31：ad-hoc 簽章帶 entitlements（比照奇門），側載工具才看得到 App 與小工具要共用 App Group。
+          # 側載時會重新簽章，這裡只是讓 entitlements 留在 IPA 裡。
+          app=Payload/Runner.app; appex="$app/PlugIns/WordWidget.appex"
+          for fw in "$app"/Frameworks/*; do codesign -f -s - "$fw"; done
+          if [ -d "$appex" ]; then
+            codesign -f -s - --entitlements ios/WordWidget/WordWidget.entitlements "$appex"
+            codesign -d --entitlements - "$appex" 2>&1 | grep -q application-groups || echo "::warning::小工具簽章未見 application-groups"
+          fi
+          codesign -f -s - --entitlements ios/Runner/Runner.entitlements "$app"
           find Payload -name '.DS_Store' -delete
           # 檢查：符號連結、主程式、Info.plist
           links=$(find Payload -type l | head -20)

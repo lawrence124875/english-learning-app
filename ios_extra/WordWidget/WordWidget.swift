@@ -26,6 +26,7 @@ struct WordProvider: TimelineProvider {
     if !msg.isEmpty { hint = msg }
     else if WordGroup.starMode && noStar { hint = WordGroup.str("ew_hint") }
     else if WordGroup.reviewMode { hint = noStar ? WordGroup.str("ew_review_none") : "\(WordGroup.str("ew_review_lbl")) · \(shown.count)" }
+    else if WordGroup.source == "bundle" { hint = "內建單字（W1：讀不到 App 資料）" }
     else { hint = WordGroup.streakText(date) }
     let hidden = WordGroup.str("ew_hide") == "1" && WordGroup.str("ew_reveal") != (w?.w ?? "")
     return WordEntry(date: date, word: w, hint: hint, starMode: WordGroup.starMode,
@@ -67,12 +68,12 @@ struct WordWidgetView: View {
           .lineLimit(1).minimumScaleFactor(0.6)
         Spacer(minLength: 4)
         if #available(iOS 17.0, *) {
-          if entry.word?.key != nil {
+          if entry.word?.key != nil && WordGroup.canStar {
             Button(intent: ToggleStarIntent()) {
               Image(systemName: entry.starred ? "star.fill" : "star").foregroundStyle(entry.starred ? starColor : .secondary)
             }.buttonStyle(.plain)
           }
-          Button(intent: SpeakWordIntent()) { Image(systemName: "speaker.wave.2.fill").foregroundStyle(accent) }
+          Button(intent: SpeakWordIntent(word: entry.word?.w ?? "", lang: entry.word?.l ?? "en-US")) { Image(systemName: "speaker.wave.2.fill").foregroundStyle(accent) }
             .buttonStyle(.plain)
         }
       }
