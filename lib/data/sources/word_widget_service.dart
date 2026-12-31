@@ -150,6 +150,8 @@ class WordWidgetService {
           'ew_review', jsonEncode([for (final w in review) w.toJson()]));
       await HomeWidget.saveWidgetData<String>('ew_review_lbl', reviewLabel);
       await HomeWidget.saveWidgetData<String>('ew_review_none', noReviewHint);
+      // 這次成功寫入：清掉上次的錯誤訊息。
+      await HomeWidget.saveWidgetData<String>('ew_err', null);
       if (Platform.isIOS) {
         // 側載沒給 App Group 時（Sideloadly＋免費 Apple ID），經鑰匙圈轉交小工具。
         try {
@@ -161,7 +163,21 @@ class WordWidgetService {
           qualifiedAndroidName: androidName, iOSName: iOSName);
     } catch (e) {
       debugPrint('桌面小工具同步失敗（不影響 App）：$e');
+      // 交給 AppState 記下原因並改寫簡化版。
+      rethrow;
     }
+  }
+
+  /// 同步失敗時把原因寫給小工具（沒有單字時顯示在底列），方便回報。
+  static Future<void> saveError(String message) async {
+    if (!supported) return;
+    try {
+      await _ensureGroup();
+      final m = message.length > 160 ? message.substring(0, 160) : message;
+      await HomeWidget.saveWidgetData<String>('ew_err', m);
+      await HomeWidget.updateWidget(
+          qualifiedAndroidName: androidName, iOSName: iOSName);
+    } catch (_) {}
   }
 
   /// v39：讀小工具按 ★ 的紀錄（App 只讀，不刪；用 `ew_star_applied` 記套用到哪）。

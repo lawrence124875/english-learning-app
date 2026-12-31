@@ -299,8 +299,26 @@ object WordWidget {
         val ids = mgr.getAppWidgetIds(ComponentName(context, WordWidgetProvider::class.java))
         if (ids.isEmpty()) return
         val p = prefs(context)
-        val cur = current(p)
-        for (id in ids) render(context, mgr, id, p, cur)
+        val cur = try {
+            current(p)
+        } catch (e: Exception) {
+            p.edit().putString("ew_kerr", e.toString().take(160)).commit()
+            null
+        }
+        for (id in ids) {
+            try {
+                render(context, mgr, id, p, cur)
+            } catch (e: Exception) {
+                // 顯示錯誤原因，不要一直停在「打開 App 開始」。
+                try {
+                    val v = RemoteViews(context.packageName, R.layout.ew_word_widget)
+                    v.setTextViewText(R.id.ew_hint, "E: " + e.toString().take(160))
+                    v.setViewVisibility(R.id.ew_hint, View.VISIBLE)
+                    mgr.updateAppWidget(id, v)
+                } catch (e2: Exception) {
+                }
+            }
+        }
     }
 
     private fun broadcast(context: Context, action: String, code: Int): PendingIntent {
@@ -368,10 +386,14 @@ object WordWidget {
             views.setViewVisibility(R.id.ew_star_word, View.GONE)
             setOptional(views, R.id.ew_example, "")
             setOptional(views, R.id.ew_trans, "")
-            setOptional(views, R.id.ew_hint, "")
+            // 沒有單字時顯示 App 或小工具端的錯誤（有的話），方便回報原因。
+            val err = listOf(p.getString("ew_err", "") ?: "", p.getString("ew_kerr", "") ?: "")
+                .filter { it.isNotEmpty() }.joinToString(" / ")
+            setOptional(views, R.id.ew_hint, if (err.isEmpty()) "" else "E: $err")
             mgr.updateAppWidget(id, views)
             return
         }
+        if (p.contains("ew_kerr")) p.edit().remove("ew_kerr").apply()
         val w = cur.optString("w")
         views.setTextViewText(R.id.ew_word, w)
         val canStar = key(cur) != null

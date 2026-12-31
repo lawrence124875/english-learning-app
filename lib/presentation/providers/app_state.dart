@@ -79,7 +79,7 @@ class AppState extends ChangeNotifier {
       addListener(_scheduleWidgetSync);
       // v39：回到 App 時套用小工具上按的 ★（同一份「不熟悉」紀錄）。
       _lifecycle = AppLifecycleListener(onResume: () {
-        unawaited(applyWidgetStarOps());
+        unawaited(applyWidgetStarOps().whenComplete(_scheduleWidgetSync));
       });
     }
   }
@@ -155,8 +155,15 @@ class AppState extends ChangeNotifier {
 
   void _scheduleWidgetSync() {
     if (isLoading || datasets.isEmpty) return;
-    if (_widgetSignature() == _widgetSig) return;
-    _widgetTimer?.cancel();
+    String sig;
+    try {
+      sig = _widgetSignature();
+    } catch (e) {
+      sig = 'err:$e';
+    }
+    if (sig == _widgetSig) return;
+    // 已排好就不重排：播放中一直有畫面更新時，原本每次都把 2 秒往後延，可能永遠不寫入小工具。
+    if (_widgetTimer?.isActive ?? false) return;
     _widgetTimer = Timer(const Duration(seconds: 2), _syncWidget);
   }
 
@@ -176,8 +183,28 @@ class AppState extends ChangeNotifier {
     if (_widgetSyncing) return;
     _widgetSyncing = true;
     try {
+      await _syncWidgetBody();
+    } catch (e, st) {
+      // 寫入失敗也不能讓小工具一直停在「打開 App 開始」：記下原因（小工具上會顯示），
+      // 並至少寫入不含例句的單字。
+      debugPrint('桌面小工具同步失敗：$e\n$st');
+      await WordWidgetService.saveError('$e');
+      try {
+        await _syncWidgetBody(plain: true);
+      } catch (e2) {
+        await WordWidgetService.saveError('$e / $e2');
+      }
+    } finally {
+      _widgetSyncing = false;
+    }
+    // 同步期間又有變動就再排一次。
+    _scheduleWidgetSync();
+  }
+
+  Future<void> _syncWidgetBody({bool plain = false}) async {
+    {
       // 先套用小工具上按的 ★，再把最新的 ★ 寫回去。
-      await applyWidgetStarOps();
+      if (!plain) await applyWidgetStarOps();
       final sig = _widgetSignature();
       final ds = currentDataset;
       final l10n = BackgroundL10n.current();
@@ -190,7 +217,8 @@ class AppState extends ChangeNotifier {
         final word = ds.items[i];
         Sentence? s;
         try {
-          final pool = await _accessibleExamples(word);
+          final pool =
+              plain ? const <Sentence>[] : await _accessibleExamples(word);
           if (pool.isNotEmpty) s = pool[rnd.nextInt(pool.length)];
         } catch (_) {}
         return WidgetWord(
@@ -244,11 +272,7 @@ class AppState extends ChangeNotifier {
         noReviewHint: l10n.widgetReviewNone,
       );
       _widgetSig = sig;
-    } finally {
-      _widgetSyncing = false;
     }
-    // 同步期間又有變動就再排一次。
-    _scheduleWidgetSync();
   }
 
   /// V1／V2 共用 TTS 的朗讀擁有者（SPEC §10）。V1 只在 [_speakCurrent]
