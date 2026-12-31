@@ -150,6 +150,13 @@ class WordWidgetService {
           'ew_review', jsonEncode([for (final w in review) w.toJson()]));
       await HomeWidget.saveWidgetData<String>('ew_review_lbl', reviewLabel);
       await HomeWidget.saveWidgetData<String>('ew_review_none', noReviewHint);
+      if (Platform.isIOS) {
+        // 側載沒給 App Group 時（Sideloadly＋免費 Apple ID），經鑰匙圈轉交小工具。
+        try {
+          await const MethodChannel('englishapp/appgroup')
+              .invokeMethod<void>('publish');
+        } catch (_) {}
+      }
       await HomeWidget.updateWidget(
           qualifiedAndroidName: androidName, iOSName: iOSName);
     } catch (e) {
