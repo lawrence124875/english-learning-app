@@ -1,0 +1,29 @@
+# 診斷用（工作分支）：模擬器裝私人版 run37 → 覆蓋 run38，看 App 有沒有把單字寫給桌面小工具。
+name: Diag widget
+on:
+  push:
+    paths: ['.github/workflows/diag_widget.yml', 'tool/diag/**']
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Download APKs
+        env:
+          GH_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
+        run: |
+          for n in 37 38; do gh release download android-personal-run$n -R lawrence124875/english-app-builds -p '*.apk' -O run$n.apk; done
+          ls -la *.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash tool/diag/widget_diag.sh
