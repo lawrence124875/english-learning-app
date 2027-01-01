@@ -299,6 +299,8 @@ object WordWidget {
         val ids = mgr.getAppWidgetIds(ComponentName(context, WordWidgetProvider::class.java))
         if (ids.isEmpty()) return
         val p = prefs(context)
+        p.edit().putString("ew_rt", java.text.SimpleDateFormat("HH:mm:ss", Locale.US).format(java.util.Date()))
+            .putInt("ew_rn", ids.size).commit()
         val cur = try {
             current(p)
         } catch (e: Exception) {
@@ -389,7 +391,13 @@ object WordWidget {
             // 沒有單字時顯示 App 或小工具端的錯誤（有的話），方便回報原因。
             val err = listOf(p.getString("ew_err", "") ?: "", p.getString("ew_kerr", "") ?: "")
                 .filter { it.isNotEmpty() }.joinToString(" / ")
-            setOptional(views, R.id.ew_hint, if (err.isEmpty()) "" else "E: $err")
+            // 私人診斷版：顯示這個小工具屬於哪個 App、App 寫入與刷新狀態、這次繪製時間。
+            val diag = "診斷 " + context.packageName.substringAfterLast('.') +
+                " 字" + list(p, "ew_all").length() +
+                " 寫" + (p.getString("ew_t0", "-") ?: "-") + "→" + (p.getString("ew_t", "-") ?: "-") +
+                " 刷新" + (p.getString("ew_upd", "-") ?: "-") +
+                " 繪" + (p.getString("ew_rt", "-") ?: "-") + " 個" + p.getInt("ew_rn", 0)
+            setOptional(views, R.id.ew_hint, (if (err.isEmpty()) "" else "E: $err\n") + diag)
             mgr.updateAppWidget(id, views)
             return
         }

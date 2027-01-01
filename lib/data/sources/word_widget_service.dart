@@ -123,8 +123,11 @@ class WordWidgetService {
     String noReviewHint = '',
   }) async {
     if (!supported) return;
+    String hms() => DateTime.now().toIso8601String().substring(11, 19);
     try {
       await _ensureGroup();
+      // 私人診斷版：記下 App 開始寫入的時間。
+      await HomeWidget.saveWidgetData<String>('ew_t0', hms());
       await HomeWidget.saveWidgetData<String>(
           'ew_all', jsonEncode([for (final w in all) w.toJson()]));
       await HomeWidget.saveWidgetData<String>(
@@ -152,6 +155,16 @@ class WordWidgetService {
       await HomeWidget.saveWidgetData<String>('ew_review_none', noReviewHint);
       // 這次成功寫入：清掉上次的錯誤訊息。
       await HomeWidget.saveWidgetData<String>('ew_err', null);
+      await HomeWidget.saveWidgetData<String>('ew_t', hms());
+      try {
+        final r = await HomeWidget.updateWidget(
+            qualifiedAndroidName: androidName, iOSName: iOSName);
+        await HomeWidget.saveWidgetData<String>('ew_upd', 'ok$r');
+      } catch (e) {
+        final m = '$e';
+        await HomeWidget.saveWidgetData<String>(
+            'ew_upd', m.length > 80 ? m.substring(0, 80) : m);
+      }
       if (Platform.isIOS) {
         // 側載沒給 App Group 時（Sideloadly＋免費 Apple ID），經鑰匙圈轉交小工具。
         try {
