@@ -30,6 +30,7 @@
 
         <ImageView
             android:id="@+id/ew_star_word"
+            android:visibility="gone"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:contentDescription="@string/ew_widget_star"
@@ -113,6 +114,7 @@
 
         <ImageView
             android:id="@+id/ew_prev"
+            android:visibility="gone"
             android:layout_width="40dp"
             android:layout_height="36dp"
             android:contentDescription="@string/ew_widget_prev"

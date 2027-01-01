@@ -80,6 +80,8 @@ class AppState extends ChangeNotifier {
       // v39：回到 App 時套用小工具上按的 ★（同一份「不熟悉」紀錄）。
       _lifecycle = AppLifecycleListener(onResume: () {
         unawaited(applyWidgetStarOps().whenComplete(_scheduleWidgetSync));
+        // 回到 App 時也直接重畫一次（不靠廣播）。
+        unawaited(WordWidgetService.renderNow());
       });
     }
   }
