@@ -103,3 +103,36 @@ if "setDecorFitsSystemWindows" not in content:
 print("MainActivity 已明確啟用無邊框")
 PYEOF
 fi
+
+# v42：桌面小工具頻道 englishapp/widget（App 直接在自己的程序重畫小工具，不只靠廣播；
+# Redmi／MIUI 等手機廣播送不到小工具，畫面會一直停在初始版面「打開 App 開始」）。
+# 必須在上面的無邊框設定之後加（那段會整個重寫 class）。
+if [ -f "$(dirname "$MAIN_ACTIVITY")/WordWidgetProvider.kt" ]; then
+MAIN_ACTIVITY="$MAIN_ACTIVITY" python3 << 'PYEOF'
+import os
+p = os.environ["MAIN_ACTIVITY"]
+s = open(p, encoding="utf-8").read()
+if "englishapp/widget" not in s:
+    head = "class MainActivity : AudioServiceActivity() {\n"
+    assert head in s, "MainActivity 結構不符，無法加入小工具頻道"
+    method = (
+        '    override fun configureFlutterEngine(flutterEngine: io.flutter.embedding.engine.FlutterEngine) {\n'
+        '        super.configureFlutterEngine(flutterEngine)\n'
+        '        io.flutter.plugin.common.MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "englishapp/widget")\n'
+        '            .setMethodCallHandler { call, result ->\n'
+        '                if (call.method == "render") {\n'
+        '                    try {\n'
+        '                        result.success(WordWidget.renderAll(applicationContext))\n'
+        '                    } catch (e: Throwable) {\n'
+        '                        result.error("render", e.toString(), null)\n'
+        '                    }\n'
+        '                } else {\n'
+        '                    result.notImplemented()\n'
+        '                }\n'
+        '            }\n'
+        '    }\n')
+    s = s.replace(head, head + method, 1)
+    open(p, "w", encoding="utf-8").write(s)
+print("MainActivity 已加入小工具頻道")
+PYEOF
+fi
