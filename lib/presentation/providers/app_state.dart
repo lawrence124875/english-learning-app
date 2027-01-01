@@ -183,6 +183,9 @@ class AppState extends ChangeNotifier {
     if (_widgetSyncing) return;
     _widgetSyncing = true;
     try {
+      // 第一次（開 App 後）先寫不含例句的單字，小工具馬上有字；
+      // 例句要載入整個句庫，較慢，接著再寫完整版。
+      if (_widgetSig == null) await _syncWidgetBody(plain: true);
       await _syncWidgetBody();
     } catch (e, st) {
       // 寫入失敗也不能讓小工具一直停在「打開 App 開始」：記下原因（小工具上會顯示），
