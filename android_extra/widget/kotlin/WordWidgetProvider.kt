@@ -294,10 +294,11 @@ object WordWidget {
         renderAll(context)
     }
 
-    fun renderAll(context: Context) {
+    /** 回傳這次重畫了幾個小工具（App 端頻道用來確認）。 */
+    fun renderAll(context: Context): Int {
         val mgr = AppWidgetManager.getInstance(context)
         val ids = mgr.getAppWidgetIds(ComponentName(context, WordWidgetProvider::class.java))
-        if (ids.isEmpty()) return
+        if (ids.isEmpty()) return 0
         val p = prefs(context)
         val cur = try {
             current(p)
@@ -308,7 +309,7 @@ object WordWidget {
         for (id in ids) {
             try {
                 render(context, mgr, id, p, cur)
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 // 顯示錯誤原因，不要一直停在「打開 App 開始」。
                 try {
                     val v = RemoteViews(context.packageName, R.layout.ew_word_widget)
@@ -319,6 +320,7 @@ object WordWidget {
                 }
             }
         }
+        return ids.size
     }
 
     private fun broadcast(context: Context, action: String, code: Int): PendingIntent {
